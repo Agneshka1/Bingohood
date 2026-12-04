@@ -27,7 +27,12 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
@@ -41,6 +46,9 @@ import pl.bingohood.app.R
 import pl.bingohood.app.place.Place
 import pl.bingohood.app.ui.components.BingohoodButton
 import pl.bingohood.app.ui.components.BingohoodHeader
+import kotlin.math.PI
+import kotlin.math.abs
+import kotlin.math.sin
 
 const val UNKNOWN_PLACE = "?"
 
@@ -87,12 +95,6 @@ fun BoardScreen(
                             horizontalArrangement = Arrangement.spacedBy(6.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Icon(
-                                painter = painterResource(id = R.drawable.baseline_auto_awesome_24),
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.secondary,
-                                modifier = Modifier.size(16.dp)
-                            )
                             Text(
                                 text = "Codzienne wyzwanie",
                                 style = MaterialTheme.typography.labelLarge,
@@ -102,7 +104,7 @@ fun BoardScreen(
                         }
                     }
                     Text(
-                        text = "Odkryj swoją planszę!",
+                        text = "Odkryj dzisiejszą planszę!",
                         style = MaterialTheme.typography.headlineSmall,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.primary
@@ -120,13 +122,6 @@ fun BoardScreen(
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Text(
-                        text = "Kliknij kafelek, aby dodać zdjęcie miejsca",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.fillMaxWidth()
-                    )
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -135,6 +130,14 @@ fun BoardScreen(
                     ) {
                         BingoProgressTracker(maxInLine = maxInLine)
                     }
+
+                    Text(
+                        text = "Kliknij kafelek, aby dodać zdjęcie miejsca",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth()
+                    )
                 }
             }
 
@@ -248,12 +251,6 @@ fun BingoProgressTracker(maxInLine: Int) {
                         color = MaterialTheme.colorScheme.primary
                     )
                 }
-                Icon(
-                    painter = painterResource(R.drawable.baseline_auto_awesome_24),
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.secondary,
-                    modifier = Modifier.size(24.dp)
-                )
             }
         }
     } else {
@@ -390,35 +387,31 @@ fun BoardTile(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    // Animacja obrotu Y od 0 do 180 z kaskadowym opóźnieniem
-    val targetRotation = if (boardPhase == BoardPhase.DISCOVERED) 180f else 0f
+    val colors = MaterialTheme.colorScheme
+
     val rotation by animateFloatAsState(
-        targetValue = targetRotation,
-        animationSpec = tween(
-            durationMillis = 400,
-            delayMillis = index * 50
-        ),
+        targetValue = if (boardPhase == BoardPhase.DISCOVERED) 180f else 0f,
+        animationSpec = tween(durationMillis = 400, delayMillis = index * 50),
         label = "flipAnimation"
     )
 
-    // Jeśli obrót przekroczył 90 stopni, kafelek jest "odkryty"
-    val isFlipped = rotation > 90f
-    val currentText = if (isFlipped) placeName else UNKNOWN_PLACE
+    val isFlipped by remember { derivedStateOf { rotation > 90f } }
+    var revealedName by remember { mutableStateOf(placeName) }
 
-    val bgColor = when {
-        isBingoLine -> MaterialTheme.colorScheme.secondaryContainer
-        isVisited -> MaterialTheme.colorScheme.tertiaryContainer
-        else -> MaterialTheme.colorScheme.surface
+    LaunchedEffect(boardPhase, placeName) {
+        if (boardPhase == BoardPhase.DISCOVERED) revealedName = placeName
     }
-    val borderColor = when {
-        isBingoLine -> MaterialTheme.colorScheme.secondary
-        isVisited -> MaterialTheme.colorScheme.tertiary
-        else -> MaterialTheme.colorScheme.outlineVariant
+
+    val currentText = if (isFlipped) revealedName else UNKNOWN_PLACE
+    val isPlaceholder = currentText == UNKNOWN_PLACE
+    val isHighlighted = isBingoLine || isVisited
+
+    val (bgColor, borderColor) = when {
+        isBingoLine -> colors.secondaryContainer to colors.secondary
+        isVisited -> colors.tertiaryContainer to colors.tertiary
+        else -> colors.surface to colors.outlineVariant
     }
-    val textColor = when {
-        isBingoLine || isVisited -> MaterialTheme.colorScheme.primary
-        else -> MaterialTheme.colorScheme.onSurfaceVariant
-    }
+    val textColor = if (isHighlighted) colors.primary else colors.onSurfaceVariant
 
     Card(
         modifier = modifier
@@ -426,6 +419,10 @@ fun BoardTile(
             .graphicsLayer {
                 rotationY = rotation
                 cameraDistance = 12f * density
+
+                val scale = 0.92f + 0.08f * abs(rotation - 90f) / 90f
+                scaleX = scale
+                scaleY = scale
             },
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = bgColor),
@@ -436,18 +433,17 @@ fun BoardTile(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(8.dp)
-                .graphicsLayer {
-                    // Jeśli kafelek jest odwrócony, obracamy zawartość z powrotem, aby nie była lustrzanym odbiciem
-                    if (isFlipped) {
-                        rotationY = 180f
-                    }
-                },
+                .graphicsLayer { if (isFlipped) rotationY = 180f },
             contentAlignment = Alignment.Center
         ) {
             Text(
                 text = currentText,
-                fontSize = if (currentText == UNKNOWN_PLACE) 24.sp else 14.sp,
-                fontWeight = if (isBingoLine || isVisited) FontWeight.SemiBold else if (currentText == UNKNOWN_PLACE) FontWeight.Bold else FontWeight.Medium,
+                fontSize = if (isPlaceholder) 24.sp else 14.sp,
+                fontWeight = when {
+                    isHighlighted -> FontWeight.SemiBold
+                    isPlaceholder -> FontWeight.Bold
+                    else -> FontWeight.Medium
+                },
                 color = textColor,
                 textAlign = TextAlign.Center,
                 maxLines = 3,
