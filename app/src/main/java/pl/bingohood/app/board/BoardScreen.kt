@@ -46,9 +46,7 @@ import pl.bingohood.app.R
 import pl.bingohood.app.place.Place
 import pl.bingohood.app.ui.components.BingohoodButton
 import pl.bingohood.app.ui.components.BingohoodHeader
-import kotlin.math.PI
 import kotlin.math.abs
-import kotlin.math.sin
 
 const val UNKNOWN_PLACE = "?"
 
