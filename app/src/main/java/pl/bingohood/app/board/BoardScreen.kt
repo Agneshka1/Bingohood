@@ -94,7 +94,7 @@ fun BoardScreen(
                                 modifier = Modifier.size(16.dp)
                             )
                             Text(
-                                text = "Nowa plansza gotowa",
+                                text = "Codzienne wyzwanie",
                                 style = MaterialTheme.typography.labelLarge,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.onSecondaryContainer
@@ -102,14 +102,14 @@ fun BoardScreen(
                         }
                     }
                     Text(
-                        text = "Kliknij by odkryć planszę na dziś",
+                        text = "Odkryj swoją planszę!",
                         style = MaterialTheme.typography.headlineSmall,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.primary
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
-                        text = "gówno 1234, zrob zdjecie atrakcji lub kutasa",
+                        text = "Odwiedź 3 miejsca w jednej linii, by wygrać",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -121,7 +121,7 @@ fun BoardScreen(
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text(
-                        text = "Zrob sweet focie gołego neptuna",
+                        text = "Kliknij kafelek, aby dodać zdjęcie miejsca",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center,
