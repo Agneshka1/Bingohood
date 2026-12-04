@@ -46,7 +46,7 @@ fun StatsScreen(
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
                 .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+            verticalArrangement = Arrangement.spacedBy(30.dp)
         ) {
             HeaderSection()
 
@@ -84,14 +84,7 @@ private fun HeaderSection(modifier: Modifier = Modifier) {
         modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        BingohoodHeader(subtitle = "Twoje postępy")
-
-        Text(
-            text = "Moje Statystyki",
-            style = MaterialTheme.typography.headlineMedium,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.primary
-        )
+        BingohoodHeader(subtitle = "Twoje Statystyki")
     }
 }
 
