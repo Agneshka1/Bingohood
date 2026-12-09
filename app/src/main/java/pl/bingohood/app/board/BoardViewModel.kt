@@ -56,9 +56,9 @@ class BoardViewModel(
     private val _uiState = MutableStateFlow(BoardUiState())
     val uiState: StateFlow<BoardUiState> = _uiState.asStateFlow()
 
-    private fun startTimer() {
+    private fun startTimer(initialSeconds: Int) {
         viewModelScope.launch {
-            var secondsLeft = uiState.value.timeLeftInSeconds
+            var secondsLeft = initialSeconds
 
             while (secondsLeft > 0) {
                 _uiState.update {
@@ -88,6 +88,7 @@ class BoardViewModel(
         viewModelScope.launch {
             try {
                 val board = repository.getTodayBoard()
+                val expiration = repository.getBingoExpiration()
 
                 val realPlaces = board.places.map { dto ->
                     Place(
@@ -103,12 +104,14 @@ class BoardViewModel(
                     currentState.copy(
                         boardPhase = BoardPhase.DISCOVERED,
                         places = realPlaces,
+                        timeLeftInSeconds = expiration.secondsLeft,
                         isLoading = false,
                         errorMessage = null
                     )
                 }
 
-                startTimer()
+                startTimer(expiration.secondsLeft)
+
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {

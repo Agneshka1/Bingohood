@@ -10,6 +10,7 @@ import io.ktor.client.request.get
 import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.SerializationException
 import pl.bingohood.app.data.remote.dto.BoardDto
+import pl.bingohood.app.data.remote.dto.ExpirationDto
 import java.io.IOException
 
 sealed class BoardRepositoryException(
@@ -29,6 +30,7 @@ sealed class BoardRepositoryException(
 
 interface BoardRepositoryContract {
     suspend fun getTodayBoard(): BoardDto
+    suspend fun getBingoExpiration(): ExpirationDto
 }
 
 class BoardRepository(
@@ -38,6 +40,26 @@ class BoardRepository(
     override suspend fun getTodayBoard(): BoardDto {
         try {
             return client.get("api/board/today").body()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: HttpRequestTimeoutException) {
+            throw BoardRepositoryException.Network(e)
+        } catch (e: IOException) {
+            throw BoardRepositoryException.Network(e)
+        } catch (e: ClientRequestException) {
+            throw BoardRepositoryException.Server(e)
+        } catch (e: ServerResponseException) {
+            throw BoardRepositoryException.Server(e)
+        } catch (e: JsonConvertException) {
+            throw BoardRepositoryException.InvalidData(e)
+        } catch (e: SerializationException) {
+            throw BoardRepositoryException.InvalidData(e)
+        }
+    }
+
+    override suspend fun getBingoExpiration(): ExpirationDto {
+        try {
+            return client.get("api/bingo/expiration").body()
         } catch (e: CancellationException) {
             throw e
         } catch (e: HttpRequestTimeoutException) {
