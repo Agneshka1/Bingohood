@@ -1,5 +1,8 @@
 package pl.bingohood.app.navigation
 
+import androidx.compose.runtime.remember
+import pl.bingohood.app.board.BoardViewModelFactory
+import pl.bingohood.app.data.remote.BoardRepository
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
@@ -48,7 +51,13 @@ fun MainScreen() {
             modifier = Modifier.padding(innerPadding)
         ) {
             composable<BoardRoute> {
-                val viewModel: BoardViewModel = viewModel()
+                val factory = remember {
+                    BoardViewModelFactory(BoardRepository())
+                }
+
+                val viewModel: BoardViewModel = viewModel(
+                    factory = factory
+                )
                 val uiState by viewModel.uiState.collectAsStateWithLifecycle()
                 
                 BoardScreen(

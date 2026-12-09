@@ -2,22 +2,25 @@ package pl.bingohood.app.board
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import pl.bingohood.app.data.remote.BoardRepositoryContract
 import pl.bingohood.app.place.Place
 import kotlin.time.Duration.Companion.seconds
 
 data class BoardUiState(
     val boardPhase: BoardPhase = BoardPhase.UNDISCOVERED,
     val places: List<Place> = emptyList(),
-    val timeLeftInSeconds: Int = 60, // only for testing
-    val visitedIndices: Set<Int> = emptySet()
+    val timeLeftInSeconds: Int = 60,
+    val visitedIndices: Set<Int> = emptySet(),
+    val isLoading: Boolean = false,
+    val errorMessage: String? = null
 ) {
-    // Zwraca maksymalną ilość trafień w ramach jednej, 3-elementowej linii
     val maxInLine: Int
         get() {
             val lines = listOf(
@@ -25,10 +28,12 @@ data class BoardUiState(
                 listOf(0, 3, 6), listOf(1, 4, 7), listOf(2, 5, 8),
                 listOf(0, 4, 8), listOf(2, 4, 6)
             )
-            return lines.maxOfOrNull { line -> line.count { it in visitedIndices } } ?: 0
+
+            return lines.maxOfOrNull { line ->
+                line.count { it in visitedIndices }
+            } ?: 0
         }
 
-    // Zwraca indeksy tych kafelków, które utworzyły pełne, 3-elementowe linie
     val bingoLineIndices: Set<Int>
         get() {
             val lines = listOf(
@@ -36,21 +41,26 @@ data class BoardUiState(
                 listOf(0, 3, 6), listOf(1, 4, 7), listOf(2, 5, 8),
                 listOf(0, 4, 8), listOf(2, 4, 6)
             )
-            return lines.filter { line -> line.count { it in visitedIndices } == 3 }
+
+            return lines
+                .filter { line -> line.count { it in visitedIndices } == 3 }
                 .flatten()
                 .toSet()
         }
 }
 
-class BoardViewModel : ViewModel() {
+class BoardViewModel(
+    private val repository: BoardRepositoryContract
+) : ViewModel() {
+
     private val _uiState = MutableStateFlow(BoardUiState())
     val uiState: StateFlow<BoardUiState> = _uiState.asStateFlow()
 
-    private fun startTimer() {
+    private fun startTimer(initialSeconds: Int) {
         viewModelScope.launch {
-            var secondsLeft = uiState.value.timeLeftInSeconds
+            var secondsLeft = initialSeconds
 
-            while(secondsLeft > 0) {
+            while (secondsLeft > 0) {
                 _uiState.update {
                     it.copy(timeLeftInSeconds = secondsLeft--)
                 }
@@ -66,44 +76,71 @@ class BoardViewModel : ViewModel() {
     }
 
     fun discoverBoard() {
-        val testPlaces = generateTestPlaces()
+        if (uiState.value.isLoading) return
 
-        _uiState.update { currentState ->
-            currentState.copy(
-                boardPhase = BoardPhase.DISCOVERED,
-                places = testPlaces
+        _uiState.update {
+            it.copy(
+                isLoading = true,
+                errorMessage = null
             )
         }
-        startTimer()
-    }
 
+        viewModelScope.launch {
+            try {
+                val board = repository.getTodayBoard()
+                val expiration = repository.getBingoExpiration()
+
+                val realPlaces = board.places.map { dto ->
+                    Place(
+                        dto.id,
+                        dto.name,
+                        lat = dto.lat,
+                        lon = dto.lon,
+                        radiusMetres = dto.radiusMetres
+                    )
+                }
+
+                _uiState.update { currentState ->
+                    currentState.copy(
+                        boardPhase = BoardPhase.DISCOVERED,
+                        places = realPlaces,
+                        timeLeftInSeconds = expiration.secondsLeft,
+                        isLoading = false,
+                        errorMessage = null
+                    )
+                }
+
+                startTimer(expiration.secondsLeft)
+
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _uiState.update {
+                    it.copy(
+                        isLoading = false,
+                        errorMessage = e.message
+                            ?: "Nie udało się pobrać planszy"
+                    )
+                }
+            }
+        }
+    }
 
     fun toggleTileVisited(index: Int) {
         _uiState.update { currentState ->
-            if (currentState.boardPhase != BoardPhase.DISCOVERED) return@update currentState
+            if (currentState.boardPhase != BoardPhase.DISCOVERED) {
+                return@update currentState
+            }
 
             val newVisited = if (index in currentState.visitedIndices) {
                 currentState.visitedIndices - index
             } else {
                 currentState.visitedIndices + index
             }
-            currentState.copy(visitedIndices = newVisited)
-        }
-    }
 
-    private fun generateTestPlaces() : List<Place> {
-        val testPlaces = mutableListOf<Place>()
-
-        for (i in 1..9) {
-            testPlaces.add(Place(
-                "test-$i",
-                "Dworzec PKP Gdańsk Główny",
-                lat = 54.35564348681012,
-                lon = 18.644546903071603,
-                radiusMetres = 100)
+            currentState.copy(
+                visitedIndices = newVisited
             )
         }
-
-        return testPlaces // 9 elements with the same data, but with different ids (only for testing)
     }
 }
