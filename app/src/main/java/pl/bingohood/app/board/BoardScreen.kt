@@ -55,6 +55,7 @@ fun BoardScreen(
     boardPhase: BoardPhase,
     places: List<Place>,
     timeLeftInSeconds: Int,
+    isLoading: Boolean = false, // <-- KROK 1: Dodany parametr
     onNavigateToGuide: () -> Unit,
     onBoardDiscover: () -> Unit,
     modifier: Modifier = Modifier,
@@ -183,7 +184,8 @@ fun BoardScreen(
                     BoardTimerCard(timeLeftInSeconds = timeLeftInSeconds)
                 } else {
                     BingohoodButton(
-                        text = "Odkryj planszę",
+                        // KROK 2: Zmieniony tekst przycisku
+                        text = if (isLoading) "Pobieranie planszy..." else "Odkryj planszę",
                         onClick = onBoardDiscover,
                         modifier = Modifier.fillMaxWidth(),
                         iconRes = R.drawable.star_border,

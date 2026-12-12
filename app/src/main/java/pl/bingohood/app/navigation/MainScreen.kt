@@ -64,6 +64,7 @@ fun MainScreen() {
                     boardPhase = uiState.boardPhase,
                     places = uiState.places,
                     timeLeftInSeconds = uiState.timeLeftInSeconds,
+                    isLoading = uiState.isLoading,
                     visitedIndices = uiState.visitedIndices,
                     maxInLine = uiState.maxInLine,
                     bingoLineIndices = uiState.bingoLineIndices,
