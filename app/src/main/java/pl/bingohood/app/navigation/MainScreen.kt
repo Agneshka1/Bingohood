@@ -74,7 +74,9 @@ fun MainScreen() {
                     },
                     onBoardDiscover = {
                         viewModel.discoverBoard()
-                    }
+                    },
+                    errorMessage = uiState.errorMessage,
+                    onErrorDismiss = viewModel::clearError
                 )
             }
 

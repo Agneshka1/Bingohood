@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -26,6 +27,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -55,15 +57,28 @@ fun BoardScreen(
     boardPhase: BoardPhase,
     places: List<Place>,
     timeLeftInSeconds: Int,
-    isLoading: Boolean = false, // <-- KROK 1: Dodany parametr
+    isLoading: Boolean = false,
     onNavigateToGuide: () -> Unit,
     onBoardDiscover: () -> Unit,
     modifier: Modifier = Modifier,
     visitedIndices: Set<Int> = emptySet(),
     maxInLine: Int = 0,
     bingoLineIndices: Set<Int> = emptySet(),
-    onTileClick: (Int) -> Unit = {}
+    onTileClick: (Int) -> Unit = {},
+    errorMessage: String? = null,
+    onErrorDismiss: () -> Unit = {}
 ) {
+    errorMessage?.let { message ->
+        ErrorDialog(
+            message = message,
+            onDismiss = onErrorDismiss,
+            onRetry = {
+                onErrorDismiss()
+                onBoardDiscover()
+            }
+        )
+    }
+
     Surface(
         modifier = modifier.fillMaxSize(),
         color = MaterialTheme.colorScheme.background
@@ -184,7 +199,6 @@ fun BoardScreen(
                     BoardTimerCard(timeLeftInSeconds = timeLeftInSeconds)
                 } else {
                     BingohoodButton(
-                        // KROK 2: Zmieniony tekst przycisku
                         text = if (isLoading) "Pobieranie planszy..." else "Odkryj planszę",
                         onClick = onBoardDiscover,
                         modifier = Modifier.fillMaxWidth(),
@@ -451,4 +465,23 @@ fun BoardTile(
             )
         }
     }
+}
+
+@Composable
+fun ErrorDialog(
+    message: String,
+    onDismiss: () -> Unit,
+    onRetry: () -> Unit
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Wystąpił błąd") },
+        text = { Text(message) },
+        confirmButton = {
+            TextButton(onClick = onRetry) { Text("Spróbuj ponownie") }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text("Zamknij") }
+        }
+    )
 }

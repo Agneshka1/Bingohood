@@ -1,5 +1,6 @@
 package pl.bingohood.app.board
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.CancellationException
@@ -10,13 +11,14 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import pl.bingohood.app.data.remote.BoardRepositoryContract
+import pl.bingohood.app.data.remote.BoardRepositoryException
 import pl.bingohood.app.place.Place
 import kotlin.time.Duration.Companion.seconds
 
 data class BoardUiState(
     val boardPhase: BoardPhase = BoardPhase.UNDISCOVERED,
     val places: List<Place> = emptyList(),
-    val timeLeftInSeconds: Int = 60,
+    val timeLeftInSeconds: Int = 0,
     val visitedIndices: Set<Int> = emptySet(),
     val isLoading: Boolean = false,
     val errorMessage: String? = null
@@ -114,15 +116,25 @@ class BoardViewModel(
 
             } catch (e: CancellationException) {
                 throw e
+            } catch (e: BoardRepositoryException) {
+                showError(e.message)
             } catch (e: Exception) {
-                _uiState.update {
-                    it.copy(
-                        isLoading = false,
-                        errorMessage = e.message
-                            ?: "Nie udało się pobrać planszy"
-                    )
-                }
+                Log.e("BoardViewModel", "Nieoczekiwany błąd", e)
+                showError(null)
             }
+        }
+    }
+
+    fun clearError() {
+        _uiState.update { it.copy(errorMessage = null) }
+    }
+
+    private fun showError(message: String?) {
+        _uiState.update {
+            it.copy(
+                isLoading = false,
+                errorMessage = message ?: "Nie udało się pobrać planszy"
+            )
         }
     }
 
