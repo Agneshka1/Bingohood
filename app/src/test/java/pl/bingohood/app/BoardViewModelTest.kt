@@ -20,7 +20,9 @@ import pl.bingohood.app.board.BoardPhase
 import pl.bingohood.app.board.BoardViewModel
 import pl.bingohood.app.data.remote.BoardRepositoryContract
 import pl.bingohood.app.data.remote.dto.BoardDto
+import pl.bingohood.app.data.remote.dto.ExpirationDto
 import pl.bingohood.app.data.remote.dto.PlaceDto
+import java.time.LocalDate
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class BoardViewModelTest {
@@ -42,9 +44,10 @@ class BoardViewModelTest {
 
     @Test
     fun discoverBoard_loadsPlacesSuccessfully() = runTest(dispatcher) {
+        val today = LocalDate.now().toString()
         val fakeRepository = FakeBoardRepository(
             BoardDto(
-                date = "2026-12-07",
+                date = today,
                 places = listOf(
                     PlaceDto(
                         id = "1",
@@ -54,7 +57,8 @@ class BoardViewModelTest {
                         radiusMetres = 100
                     )
                 )
-            )
+            ),
+            ExpirationDto(today, 960)
         )
 
         val viewModel = BoardViewModel(fakeRepository)
@@ -73,9 +77,11 @@ class BoardViewModelTest {
     }
 
     private class FakeBoardRepository(
-        private val board: BoardDto
+        private val board: BoardDto,
+        private val expirationDto: ExpirationDto
     ) : BoardRepositoryContract {
 
         override suspend fun getTodayBoard(): BoardDto = board
+        override suspend fun getBingoExpiration(): ExpirationDto = expirationDto
     }
 }
