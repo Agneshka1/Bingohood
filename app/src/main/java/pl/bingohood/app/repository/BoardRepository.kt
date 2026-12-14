@@ -1,35 +1,16 @@
-package pl.bingohood.app.data.remote
+package pl.bingohood.app.repository
 
-import io.ktor.serialization.JsonConvertException
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.plugins.ResponseException
 import io.ktor.client.request.get
+import io.ktor.serialization.JsonConvertException
 import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.SerializationException
+import pl.bingohood.app.network.BingoHttpClient
 import pl.bingohood.app.data.remote.dto.BoardDto
 import pl.bingohood.app.data.remote.dto.ExpirationDto
 import java.io.IOException
-
-sealed class BoardRepositoryException(
-    message: String,
-    cause: Throwable? = null
-) : Exception(message, cause) {
-
-    class Network(cause: Throwable) :
-        BoardRepositoryException("Brak połączenia z internetem", cause)
-
-    class Server(cause: Throwable) :
-        BoardRepositoryException("Błąd serwera", cause)
-
-    class InvalidData(cause: Throwable) :
-        BoardRepositoryException("Nieprawidłowy format danych", cause)
-}
-
-interface BoardRepositoryContract {
-    suspend fun getTodayBoard(): BoardDto
-    suspend fun getBingoExpiration(): ExpirationDto
-}
 
 class BoardRepository(
     private val client: HttpClient = BingoHttpClient.client
@@ -56,5 +37,5 @@ class BoardRepository(
             throw BoardRepositoryException.InvalidData(e)
         } catch (e: SerializationException) {
             throw BoardRepositoryException.InvalidData(e)
-        }
+    }
 }

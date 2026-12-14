@@ -2,7 +2,7 @@ package pl.bingohood.app.navigation
 
 import androidx.compose.runtime.remember
 import pl.bingohood.app.board.BoardViewModelFactory
-import pl.bingohood.app.data.remote.BoardRepository
+import pl.bingohood.app.repository.BoardRepository
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold

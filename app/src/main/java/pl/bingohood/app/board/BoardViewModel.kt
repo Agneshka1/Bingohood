@@ -10,8 +10,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import pl.bingohood.app.data.remote.BoardRepositoryContract
-import pl.bingohood.app.data.remote.BoardRepositoryException
+import pl.bingohood.app.repository.BoardRepositoryContract
+import pl.bingohood.app.repository.BoardRepositoryException
 import pl.bingohood.app.place.Place
 import kotlin.time.Duration.Companion.seconds
 

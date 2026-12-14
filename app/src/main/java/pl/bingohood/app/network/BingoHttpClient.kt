@@ -1,4 +1,4 @@
-package pl.bingohood.app.data.remote
+package pl.bingohood.app.network
 
 import io.ktor.client.*
 import io.ktor.client.engine.okhttp.*

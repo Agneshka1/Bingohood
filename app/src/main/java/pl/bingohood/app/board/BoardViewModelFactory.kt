@@ -2,7 +2,7 @@ package pl.bingohood.app.board
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
-import pl.bingohood.app.data.remote.BoardRepositoryContract
+import pl.bingohood.app.repository.BoardRepositoryContract
 
 class BoardViewModelFactory(
     private val repository: BoardRepositoryContract
