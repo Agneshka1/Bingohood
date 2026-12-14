@@ -18,10 +18,10 @@ import org.junit.Rule
 import org.junit.Test
 import pl.bingohood.app.board.BoardPhase
 import pl.bingohood.app.board.BoardViewModel
-import pl.bingohood.app.data.remote.BoardRepositoryContract
-import pl.bingohood.app.data.remote.dto.BoardDto
-import pl.bingohood.app.data.remote.dto.ExpirationDto
-import pl.bingohood.app.data.remote.dto.PlaceDto
+import pl.bingohood.app.repository.BoardRepositoryContract
+import pl.bingohood.app.dto.ExpirationDto
+import pl.bingohood.app.dto.BoardDto
+import pl.bingohood.app.dto.PlaceDto
 import java.time.LocalDate
 
 @OptIn(ExperimentalCoroutinesApi::class)

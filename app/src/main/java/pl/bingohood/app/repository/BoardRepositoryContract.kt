@@ -1,7 +1,7 @@
 package pl.bingohood.app.repository
 
-import pl.bingohood.app.data.remote.dto.BoardDto
-import pl.bingohood.app.data.remote.dto.ExpirationDto
+import pl.bingohood.app.dto.BoardDto
+import pl.bingohood.app.dto.ExpirationDto
 
 interface BoardRepositoryContract {
     suspend fun getTodayBoard(): BoardDto

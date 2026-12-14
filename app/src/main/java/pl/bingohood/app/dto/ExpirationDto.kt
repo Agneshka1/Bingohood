@@ -1,4 +1,4 @@
-package pl.bingohood.app.data.remote.dto
+package pl.bingohood.app.dto
 
 import kotlinx.serialization.Serializable
 

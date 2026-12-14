@@ -8,8 +8,8 @@ import io.ktor.serialization.JsonConvertException
 import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.SerializationException
 import pl.bingohood.app.network.BingoHttpClient
-import pl.bingohood.app.data.remote.dto.BoardDto
-import pl.bingohood.app.data.remote.dto.ExpirationDto
+import pl.bingohood.app.dto.BoardDto
+import pl.bingohood.app.dto.ExpirationDto
 import java.io.IOException
 
 class BoardRepository(
