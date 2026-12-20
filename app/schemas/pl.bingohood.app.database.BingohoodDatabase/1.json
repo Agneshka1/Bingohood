@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 1,
-    "identityHash": "6926bb095245b1db981b6006a96c4373",
+    "identityHash": "b8c3d1eaf64259787df77821a7a65f93",
     "entities": [
       {
         "tableName": "board",
@@ -42,7 +42,7 @@
       },
       {
         "tableName": "board_place",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `board_date` TEXT NOT NULL, `position_index` INTEGER NOT NULL, `place_id` TEXT NOT NULL, `place_name` TEXT NOT NULL, `visited` INTEGER NOT NULL, FOREIGN KEY(`board_date`) REFERENCES `board`(`board_date`) ON UPDATE CASCADE ON DELETE CASCADE )",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `board_date` TEXT NOT NULL, `position_index` INTEGER NOT NULL, `place_id` TEXT NOT NULL, `place_name` TEXT NOT NULL, `lat` REAL NOT NULL, `lon` REAL NOT NULL, `radius_metres` INTEGER NOT NULL, `visited` INTEGER NOT NULL, FOREIGN KEY(`board_date`) REFERENCES `board`(`board_date`) ON UPDATE CASCADE ON DELETE CASCADE )",
         "fields": [
           {
             "fieldPath": "id",
@@ -72,6 +72,24 @@
             "fieldPath": "placeName",
             "columnName": "place_name",
             "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "lat",
+            "columnName": "lat",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "lon",
+            "columnName": "lon",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "radiusMetres",
+            "columnName": "radius_metres",
+            "affinity": "INTEGER",
             "notNull": true
           },
           {
@@ -126,7 +144,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '6926bb095245b1db981b6006a96c4373')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'b8c3d1eaf64259787df77821a7a65f93')"
     ]
   }
 }

@@ -27,5 +27,8 @@ data class BoardPlaceEntity(
     @ColumnInfo(name = "position_index") val positionIndex: Int,
     @ColumnInfo(name = "place_id") val placeId: String,
     @ColumnInfo(name = "place_name") val placeName: String,
+    val lat: Double,
+    val lon: Double,
+    @ColumnInfo(name = "radius_metres") val radiusMetres: Int,
     val visited: Boolean
 )
