@@ -1,4 +1,4 @@
-package pl.bingohood.app.navigation
+package pl.bingohood.app.screen
 
 import androidx.compose.runtime.remember
 import pl.bingohood.app.board.BoardViewModelFactory
@@ -16,11 +16,11 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import pl.bingohood.app.achievements.AchievementsScreen
-import pl.bingohood.app.board.BoardScreen
 import pl.bingohood.app.board.BoardViewModel
-import pl.bingohood.app.guide.GuideScreen
-import pl.bingohood.app.stats.StatsScreen
+import pl.bingohood.app.navigation.AchievementsRoute
+import pl.bingohood.app.navigation.BoardRoute
+import pl.bingohood.app.navigation.GuideRoute
+import pl.bingohood.app.navigation.StatsRoute
 import pl.bingohood.app.ui.components.BingohoodBottomBar
 
 @Composable

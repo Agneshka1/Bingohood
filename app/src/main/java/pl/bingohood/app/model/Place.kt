@@ -1,4 +1,4 @@
-package pl.bingohood.app.place
+package pl.bingohood.app.model
 
 data class Place(
     val id: String,

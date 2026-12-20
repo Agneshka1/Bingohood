@@ -12,7 +12,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import pl.bingohood.app.repository.BoardRepositoryContract
 import pl.bingohood.app.repository.BoardRepositoryException
-import pl.bingohood.app.place.Place
+import pl.bingohood.app.model.Place
 import kotlin.time.Duration.Companion.seconds
 
 data class BoardUiState(

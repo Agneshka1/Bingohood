@@ -1,4 +1,4 @@
-package pl.bingohood.app.achievements
+package pl.bingohood.app.screen
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
