@@ -8,7 +8,6 @@ import androidx.room3.PrimaryKey
 data class BoardEntity(
     @PrimaryKey @ColumnInfo(name = "board_date") val boardDate: String,
     val deadline: Long,
-    @ColumnInfo(name = "boot_count")
-    val bootCount: Int,
+    @ColumnInfo(name = "boot_count") val bootCount: Int,
     @ColumnInfo(name = "has_bingo") val hasBingo: Boolean=false
 )
