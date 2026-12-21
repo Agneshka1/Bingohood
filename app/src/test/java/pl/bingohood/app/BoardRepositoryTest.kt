@@ -1,4 +1,4 @@
-package pl.bingohood.app.data.remote
+package pl.bingohood.app
 
 import kotlinx.coroutines.runBlocking
 import io.ktor.client.HttpClient
@@ -9,10 +9,11 @@ import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
 import io.ktor.serialization.kotlinx.json.json
-import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Test
+import pl.bingohood.app.repository.BoardRepository
+import pl.bingohood.app.repository.BoardRepositoryException
 
 class BoardRepositoryTest {
 
