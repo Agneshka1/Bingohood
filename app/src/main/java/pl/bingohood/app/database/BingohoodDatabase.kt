@@ -28,9 +28,10 @@ abstract class BingohoodDatabase : RoomDatabase() {
             }
         }
 
-        private fun buildDatabase(context: Context): BingohoodDatabase =
-            Room.databaseBuilder<BingohoodDatabase>(context.applicationContext, "bingohood")
+        private fun buildDatabase(context: Context) : BingohoodDatabase {
+            return Room.databaseBuilder<BingohoodDatabase>(context.applicationContext, "bingohood")
                 .setDriver(AndroidSQLiteDriver())
                 .build()
+        }
     }
 }
