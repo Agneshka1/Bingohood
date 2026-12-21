@@ -30,5 +30,5 @@ data class BoardPlaceEntity(
     val lat: Double,
     val lon: Double,
     @ColumnInfo(name = "radius_metres") val radiusMetres: Int,
-    val visited: Boolean
+    val visited: Boolean=false
 )
