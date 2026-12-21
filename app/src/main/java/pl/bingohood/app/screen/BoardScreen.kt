@@ -47,7 +47,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import pl.bingohood.app.R
 import pl.bingohood.app.board.BoardPhase
-import pl.bingohood.app.model.Place
+import pl.bingohood.app.model.BoardPlace
 import pl.bingohood.app.ui.components.BingohoodButton
 import pl.bingohood.app.ui.components.BingohoodHeader
 import kotlin.math.abs
@@ -57,7 +57,7 @@ const val UNKNOWN_PLACE = "?"
 @Composable
 fun BoardScreen(
     boardPhase: BoardPhase,
-    places: List<Place>,
+    places: List<BoardPlace>,
     timeLeftInSeconds: Int,
     isLoading: Boolean = false,
     onNavigateToGuide: () -> Unit,

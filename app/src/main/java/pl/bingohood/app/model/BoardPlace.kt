@@ -1,6 +1,6 @@
 package pl.bingohood.app.model
 
-data class Place(
+data class BoardPlace(
     val id: String,
     val name: String,
     val lat: Double,

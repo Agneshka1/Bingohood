@@ -12,12 +12,12 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import pl.bingohood.app.repository.BoardRepositoryContract
 import pl.bingohood.app.repository.BoardRepositoryException
-import pl.bingohood.app.model.Place
+import pl.bingohood.app.model.BoardPlace
 import kotlin.time.Duration.Companion.seconds
 
 data class BoardUiState(
     val boardPhase: BoardPhase = BoardPhase.UNDISCOVERED,
-    val places: List<Place> = emptyList(),
+    val places: List<BoardPlace> = emptyList(),
     val timeLeftInSeconds: Int = 0,
     val visitedIndices: Set<Int> = emptySet(),
     val isLoading: Boolean = false,
@@ -93,7 +93,7 @@ class BoardViewModel(
                 val expiration = repository.getBingoExpiration()
 
                 val realPlaces = board.places.map { dto ->
-                    Place(
+                    BoardPlace(
                         dto.id,
                         dto.name,
                         lat = dto.lat,
