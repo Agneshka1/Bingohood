@@ -12,8 +12,8 @@ import io.ktor.serialization.kotlinx.json.json
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Test
-import pl.bingohood.app.repository.BoardRepository
-import pl.bingohood.app.repository.BoardRepositoryException
+import pl.bingohood.app.network.BoardNetworkDataSource
+import pl.bingohood.app.network.BoardNetworkException
 
 class BoardRepositoryTest {
 
@@ -39,7 +39,7 @@ class BoardRepositoryTest {
         }
 
         try {
-            val repository = BoardRepository(client)
+            val repository = BoardNetworkDataSource(client)
             val board = repository.getTodayBoard()
 
             assertEquals("2026-12-06", board.date)
@@ -62,12 +62,12 @@ class BoardRepositoryTest {
         }
 
         try {
-            val repository = BoardRepository(client)
+            val repository = BoardNetworkDataSource(client)
 
             try {
                 repository.getTodayBoard()
                 throw AssertionError("Expected server error")
-            } catch (e: BoardRepositoryException.Server) {
+            } catch (e: BoardNetworkException.Server) {
                 // Expected server error
             }
         } finally {
@@ -94,12 +94,12 @@ class BoardRepositoryTest {
         }
 
         try {
-            val repository = BoardRepository(client)
+            val repository = BoardNetworkDataSource(client)
 
             try {
                 repository.getTodayBoard()
                 throw AssertionError("Expected invalid data error")
-            } catch (e: BoardRepositoryException.InvalidData) {
+            } catch (e: BoardNetworkException.InvalidData) {
                 // Expected
             }
         } finally {

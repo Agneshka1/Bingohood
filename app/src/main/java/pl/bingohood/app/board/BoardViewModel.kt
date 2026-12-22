@@ -10,8 +10,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import pl.bingohood.app.repository.BoardRepositoryContract
-import pl.bingohood.app.repository.BoardRepositoryException
+import pl.bingohood.app.network.BoardNetworkDataSourceContract
+import pl.bingohood.app.network.BoardNetworkException
 import pl.bingohood.app.model.BoardPlace
 import kotlin.time.Duration.Companion.seconds
 
@@ -52,7 +52,7 @@ data class BoardUiState(
 }
 
 class BoardViewModel(
-    private val repository: BoardRepositoryContract
+    private val repository: BoardNetworkDataSourceContract
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(BoardUiState())
@@ -118,7 +118,7 @@ class BoardViewModel(
 
             } catch (e: CancellationException) {
                 throw e
-            } catch (e: BoardRepositoryException) {
+            } catch (e: BoardNetworkException) {
                 showError(e.message)
             } catch (e: Exception) {
                 Log.e("BoardViewModel", "Nieoczekiwany błąd", e)

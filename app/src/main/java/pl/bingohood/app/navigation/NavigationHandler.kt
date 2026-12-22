@@ -17,7 +17,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import pl.bingohood.app.board.BoardViewModel
 import pl.bingohood.app.board.BoardViewModelFactory
-import pl.bingohood.app.repository.BoardRepository
+import pl.bingohood.app.network.BoardNetworkDataSource
 import pl.bingohood.app.screen.AchievementsScreen
 import pl.bingohood.app.screen.BoardScreen
 import pl.bingohood.app.screen.GuideScreen
@@ -57,7 +57,7 @@ private fun AppNavHost(navController: NavHostController, modifier: Modifier = Mo
     ) {
         composable<BoardRoute> {
             val factory = remember {
-                BoardViewModelFactory(BoardRepository())
+                BoardViewModelFactory(BoardNetworkDataSource())
             }
 
             val viewModel: BoardViewModel = viewModel(

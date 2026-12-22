@@ -18,7 +18,7 @@ import org.junit.Rule
 import org.junit.Test
 import pl.bingohood.app.board.BoardPhase
 import pl.bingohood.app.board.BoardViewModel
-import pl.bingohood.app.repository.BoardRepositoryContract
+import pl.bingohood.app.network.BoardNetworkDataSourceContract
 import pl.bingohood.app.dto.ExpirationDto
 import pl.bingohood.app.dto.BoardDto
 import pl.bingohood.app.dto.PlaceDto
@@ -79,7 +79,7 @@ class BoardViewModelTest {
     private class FakeBoardRepository(
         private val board: BoardDto,
         private val expirationDto: ExpirationDto
-    ) : BoardRepositoryContract {
+    ) : BoardNetworkDataSourceContract {
 
         override suspend fun getTodayBoard(): BoardDto = board
         override suspend fun getBingoExpiration(): ExpirationDto = expirationDto

@@ -1,4 +1,4 @@
-package pl.bingohood.app.repository
+package pl.bingohood.app.network
 
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
@@ -7,14 +7,13 @@ import io.ktor.client.request.get
 import io.ktor.serialization.JsonConvertException
 import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.SerializationException
-import pl.bingohood.app.network.BingoHttpClient
 import pl.bingohood.app.dto.BoardDto
 import pl.bingohood.app.dto.ExpirationDto
 import java.io.IOException
 
-class BoardRepository(
+class BoardNetworkDataSource(
     private val client: HttpClient = BingoHttpClient.client
-) : BoardRepositoryContract {
+) : BoardNetworkDataSourceContract {
 
     override suspend fun getTodayBoard(): BoardDto = safeCall {
         client.get("api/board/today").body()
@@ -30,12 +29,12 @@ class BoardRepository(
         } catch (e: CancellationException) {
             throw e
         } catch (e: IOException) {
-            throw BoardRepositoryException.Network(e)
+            throw BoardNetworkException.Network(e)
         } catch (e: ResponseException) {
-            throw BoardRepositoryException.Server(e)
+            throw BoardNetworkException.Server(e)
         } catch (e: JsonConvertException) {
-            throw BoardRepositoryException.InvalidData(e)
+            throw BoardNetworkException.InvalidData(e)
         } catch (e: SerializationException) {
-            throw BoardRepositoryException.InvalidData(e)
+            throw BoardNetworkException.InvalidData(e)
     }
 }

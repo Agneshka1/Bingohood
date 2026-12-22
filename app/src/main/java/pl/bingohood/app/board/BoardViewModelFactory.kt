@@ -2,10 +2,10 @@ package pl.bingohood.app.board
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
-import pl.bingohood.app.repository.BoardRepositoryContract
+import pl.bingohood.app.network.BoardNetworkDataSourceContract
 
 class BoardViewModelFactory(
-    private val repository: BoardRepositoryContract
+    private val repository: BoardNetworkDataSourceContract
 ) : ViewModelProvider.Factory {
 
     override fun <T : ViewModel> create(modelClass: Class<T>): T {

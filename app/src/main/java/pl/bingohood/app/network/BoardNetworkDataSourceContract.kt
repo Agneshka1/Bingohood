@@ -1,9 +1,9 @@
-package pl.bingohood.app.repository
+package pl.bingohood.app.network
 
 import pl.bingohood.app.dto.BoardDto
 import pl.bingohood.app.dto.ExpirationDto
 
-interface BoardRepositoryContract {
+interface BoardNetworkDataSourceContract {
     suspend fun getTodayBoard(): BoardDto
     suspend fun getBingoExpiration(): ExpirationDto
 }
