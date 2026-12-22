@@ -5,5 +5,7 @@ data class BoardPlace(
     val name: String,
     val lat: Double,
     val lon: Double,
-    val radiusMetres: Int
+    val radiusMetres: Int,
+    val visited: Boolean,
+    val positionIndex: Int
 )

@@ -98,7 +98,9 @@ class BoardViewModel(
                         dto.name,
                         lat = dto.lat,
                         lon = dto.lon,
-                        radiusMetres = dto.radiusMetres
+                        radiusMetres = dto.radiusMetres,
+                        visited = false, // todo
+                        positionIndex = 0 // todo
                     )
                 }
 
