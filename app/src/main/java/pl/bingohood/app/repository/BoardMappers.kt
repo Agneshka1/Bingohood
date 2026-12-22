@@ -4,6 +4,9 @@ import pl.bingohood.app.dto.ExpirationDto
 import pl.bingohood.app.dto.PlaceDto
 import pl.bingohood.app.entity.BoardEntity
 import pl.bingohood.app.entity.BoardPlaceEntity
+import pl.bingohood.app.entity.BoardWithPlaces
+import pl.bingohood.app.model.Board
+import pl.bingohood.app.model.BoardPlace
 
 fun PlaceDto.toEntity(boardDate: String, positionIndex: Int) : BoardPlaceEntity {
     return BoardPlaceEntity(
@@ -29,6 +32,22 @@ fun ExpirationDto.toEntity(elapsedNow: Long, bootCount: Int) : BoardEntity {
     )
 }
 
-// todo
-//BoardPlaceEntity.toModel
-//BoardWithPlaces.toModel()
+fun BoardPlaceEntity.toModel() : BoardPlace {
+    return BoardPlace(
+        id = placeId,
+        name = placeName,
+        lat = lat,
+        lon = lon,
+        radiusMetres = radiusMetres,
+        visited = visited,
+        positionIndex = positionIndex
+    )
+}
+
+fun BoardWithPlaces.toModel() : Board {
+    return Board(
+        date = board.boardDate,
+        places = places.sortedBy { it.positionIndex }.map { it.toModel() },
+        hasBingo = board.hasBingo
+    )
+}
