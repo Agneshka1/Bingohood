@@ -1,4 +1,4 @@
-package pl.bingohood.app.network
+package pl.bingohood.app
 
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
@@ -12,6 +12,8 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Test
+import pl.bingohood.app.network.BoardNetworkDataSource
+import pl.bingohood.app.network.BoardNetworkException
 import java.io.IOException
 
 class BoardNetworkDataSourceTest {
