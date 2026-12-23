@@ -30,14 +30,14 @@ class BoardViewModel(private val repository: BoardRepositoryContract) : ViewMode
             val board = repository.getLatestBoard().first()
 
             if (board?.discovered == true && repository.isRebootedSinceLastSync()) {
-                syncBoard().join()
-                collectBoard()
+                sync()
             } else {
                 showBoard(board)
                 if (uiState.value.timeLeftInSeconds > 0) startTimer()
-                collectBoard()
                 syncBoard()
             }
+
+            collectBoard()
         }
     }
 
@@ -72,44 +72,46 @@ class BoardViewModel(private val repository: BoardRepositoryContract) : ViewMode
         }
     }
 
-    private fun syncBoard(discoverWhenReady: Boolean = false): Job {
-        return viewModelScope.launch {
-            _uiState.update { it.copy(isLoading = true, errorMessage = null, isInternetRequired = false) }
+    private fun syncBoard(discoverWhenReady: Boolean = false) {
+        viewModelScope.launch { sync(discoverWhenReady) }
+    }
 
-            try {
-                val gameplayState = repository.syncGameplayState(
-                    onBoardDownload = { _uiState.update { it.copy(isDownloading = true) } }
-                )
+    private suspend fun sync(discoverWhenReady: Boolean = false) {
+        _uiState.update { it.copy(isLoading = true, errorMessage = null, isInternetRequired = false) }
 
-                when (gameplayState) {
-                    GameplayState.PLAYABLE -> {
-                        if (discoverWhenReady) {
-                            repository.getLatestBoard().first()?.let { repository.markDiscovered(it.date) }
-                        }
-                        startTimer()
+        try {
+            val gameplayState = repository.syncGameplayState(
+                onBoardDownload = { _uiState.update { it.copy(isDownloading = true) } }
+            )
+
+            when (gameplayState) {
+                GameplayState.PLAYABLE -> {
+                    if (discoverWhenReady) {
+                        repository.getLatestBoard().first()?.let { repository.markDiscovered(it.date) }
                     }
-
-                    GameplayState.EXPIRED -> if (discoverWhenReady) {
-                        showError("Nie udało się pobrać nowej planszy. Sprawdź połączenie z internetem i spróbuj ponownie")
-                    }
-
-                    GameplayState.INTERNET_REQUIRED ->
-                        _uiState.update { it.copy(isInternetRequired = true) }
+                    startTimer()
                 }
 
-            } catch (e: CancellationException) {
-                throw e
+                GameplayState.EXPIRED -> if (discoverWhenReady) {
+                    showError("Nie udało się pobrać nowej planszy. Sprawdź połączenie z internetem i spróbuj ponownie")
+                }
 
-            } catch (e: BoardNetworkException) {
-                showError(e.message)
-
-            } catch (e: Exception) {
-                Log.e("BoardViewModel", "Nieoczekwiany błąd", e)
-                showError(null)
-
-            } finally {
-                _uiState.update { it.copy(isLoading = false, isDownloading = false) }
+                GameplayState.INTERNET_REQUIRED ->
+                    _uiState.update { it.copy(isInternetRequired = true) }
             }
+
+        } catch (e: CancellationException) {
+            throw e
+
+        } catch (e: BoardNetworkException) {
+            showError(e.message)
+
+        } catch (e: Exception) {
+            Log.e("BoardViewModel", "Nieoczekwiany błąd", e)
+            showError(null)
+
+        } finally {
+            _uiState.update { it.copy(isLoading = false, isDownloading = false) }
         }
     }
 
