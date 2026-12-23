@@ -9,6 +9,7 @@ import pl.bingohood.app.database.TransactionRunner
 import pl.bingohood.app.gameplay.GameplayState
 import pl.bingohood.app.model.Board
 import pl.bingohood.app.network.BoardNetworkDataSourceContract
+import pl.bingohood.app.network.BoardNetworkException
 
 class BoardRepository(
     private val boardNetworkDataSource: BoardNetworkDataSourceContract,
@@ -23,7 +24,43 @@ class BoardRepository(
     }
 
     override suspend fun syncGameplayState(): GameplayState {
-        return TODO()
+        val bootCount = deviceClock.bootCount()
+        val elapsed = deviceClock.elapsedRealtime()
+        val latestBoard = boardDao.getLatestBoardWithPlaces().first()
+
+        try {
+            val expiration = boardNetworkDataSource.getBingoExpiration()
+            if (expiration.date != latestBoard?.board?.boardDate) {
+                val todayBoard = expiration.toBoardEntity(elapsed, bootCount)
+                val places = boardNetworkDataSource.getTodayBoard().places
+                    .mapIndexed { index, place -> place.toEntity(expiration.date, index) }
+
+                transactionRunner.runInTransaction {
+                    boardDao.insertBoard(todayBoard)
+                    boardDao.insertBoardPlaces(places)
+                }
+
+                return GameplayState.PLAYABLE
+
+            } else {
+                val deadline = expiration.toDeadline(elapsed)
+                boardDao.updateBootCountAndDeadline(expiration.date, deadline, bootCount)
+                if (getSecondsLeft() <= 0) return GameplayState.EXPIRED
+            }
+
+        } catch (e: BoardNetworkException.Network) { // offline mode
+            val previousBootCount = latestBoard?.board?.bootCount ?: return GameplayState.INTERNET_REQUIRED
+            if (previousBootCount != bootCount || bootCount == -1) {
+                return GameplayState.INTERNET_REQUIRED
+            }
+
+            val deadline = latestBoard.board.deadline
+            if (deadline <= elapsed) {
+                return GameplayState.EXPIRED
+            }
+        }
+
+        return GameplayState.PLAYABLE
     }
 
     override suspend fun getSecondsLeft(): Int {

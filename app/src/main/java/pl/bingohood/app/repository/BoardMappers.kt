@@ -24,7 +24,7 @@ fun ExpirationDto.toDeadline(elapsedNow: Long): Long {
     return elapsedNow + secondsLeft * 1000L
 }
 
-fun ExpirationDto.toEntity(elapsedNow: Long, bootCount: Int) : BoardEntity {
+fun ExpirationDto.toBoardEntity(elapsedNow: Long, bootCount: Int) : BoardEntity {
     return BoardEntity(
         boardDate = date,
         deadline = toDeadline(elapsedNow),
