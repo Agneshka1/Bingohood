@@ -3,96 +3,131 @@ package pl.bingohood.app.board
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import pl.bingohood.app.network.BoardNetworkDataSourceContract
+import pl.bingohood.app.gameplay.GameplayState
+import pl.bingohood.app.model.Board
 import pl.bingohood.app.network.BoardNetworkException
-import pl.bingohood.app.model.BoardPlace
+import pl.bingohood.app.repository.BoardRepositoryContract
+import kotlin.coroutines.cancellation.CancellationException
 import kotlin.time.Duration.Companion.seconds
 
-class BoardViewModel(
-    private val repository: BoardNetworkDataSourceContract
-) : ViewModel() {
+class BoardViewModel(private val repository: BoardRepositoryContract) : ViewModel() {
 
     private val _uiState = MutableStateFlow(BoardUiState())
     val uiState: StateFlow<BoardUiState> = _uiState.asStateFlow()
 
-    private fun startTimer(initialSeconds: Int) {
+    private var timerJob: Job? = null
+
+    init {
         viewModelScope.launch {
-            var secondsLeft = initialSeconds
+            val board = repository.getLatestBoard().first()
 
-            while (secondsLeft > 0) {
-                _uiState.update {
-                    it.copy(timeLeftInSeconds = secondsLeft--)
-                }
-                delay(1.seconds)
+            if (board?.discovered == true && repository.isRebootedSinceLastSync()) {
+                syncBoard().join()
+                collectBoard()
+            } else {
+                showBoard(board)
+                if (uiState.value.timeLeftInSeconds > 0) startTimer()
+                collectBoard()
+                syncBoard()
             }
-
-            resetBoard()
         }
-    }
-
-    private fun resetBoard() {
-        _uiState.value = BoardUiState()
     }
 
     fun discoverBoard() {
-        if (uiState.value.isLoading) return
-
-        _uiState.update {
-            it.copy(
-                isLoading = true,
-                errorMessage = null
-            )
-        }
-
         viewModelScope.launch {
-            try {
-                val board = repository.getTodayBoard()
-                val expiration = repository.getBingoExpiration()
-
-                val realPlaces = board.places.map { dto ->
-                    BoardPlace(
-                        dto.id,
-                        dto.name,
-                        lat = dto.lat,
-                        lon = dto.lon,
-                        radiusMetres = dto.radiusMetres,
-                        visited = false, // todo
-                        positionIndex = 0 // todo
-                    )
-                }
-
-                _uiState.update { currentState ->
-                    currentState.copy(
-                        boardPhase = BoardPhase.DISCOVERED,
-                        places = realPlaces,
-                        timeLeftInSeconds = expiration.secondsLeft,
-                        isLoading = false,
-                        errorMessage = null
-                    )
-                }
-
-                startTimer(expiration.secondsLeft)
-
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: BoardNetworkException) {
-                showError(e.message)
-            } catch (e: Exception) {
-                Log.e("BoardViewModel", "Nieoczekiwany błąd", e)
-                showError(null)
+            val board = repository.getLatestBoard().first()
+            if (board != null && repository.getSecondsLeft() > 0) {
+                repository.markDiscovered(board.date)
+            } else if (!uiState.value.isLoading) {
+                syncBoard(discoverWhenReady = true)
             }
         }
     }
 
-    fun clearError() {
-        _uiState.update { it.copy(errorMessage = null) }
+    private fun collectBoard() {
+        viewModelScope.launch {
+            repository.getLatestBoard().collect { showBoard(it) }
+        }
+    }
+
+    private suspend fun showBoard(board: Board?) {
+        val secondsLeft = repository.getSecondsLeft()
+        val discovered = board != null && board.discovered && secondsLeft > 0
+
+        _uiState.update {
+            it.copy(
+                isInitialized = true,
+                boardPhase = if (discovered) BoardPhase.DISCOVERED else BoardPhase.UNDISCOVERED,
+                places = if (discovered) board.places else emptyList(),
+                timeLeftInSeconds = secondsLeft
+            )
+        }
+    }
+
+    private fun syncBoard(discoverWhenReady: Boolean = false): Job {
+        return viewModelScope.launch {
+            _uiState.update { it.copy(isLoading = true, errorMessage = null, isInternetRequired = false) }
+
+            try {
+                val gameplayState = repository.syncGameplayState(
+                    onBoardDownload = { _uiState.update { it.copy(isDownloading = true) } }
+                )
+
+                when (gameplayState) {
+                    GameplayState.PLAYABLE -> {
+                        if (discoverWhenReady) {
+                            repository.getLatestBoard().first()?.let { repository.markDiscovered(it.date) }
+                        }
+                        startTimer()
+                    }
+
+                    GameplayState.EXPIRED -> if (discoverWhenReady) {
+                        showError("Nie udało się pobrać nowej planszy. Sprawdź połączenie z internetem i spróbuj ponownie")
+                    }
+
+                    GameplayState.INTERNET_REQUIRED ->
+                        _uiState.update { it.copy(isInternetRequired = true) }
+                }
+
+            } catch (e: CancellationException) {
+                throw e
+
+            } catch (e: BoardNetworkException) {
+                showError(e.message)
+
+            } catch (e: Exception) {
+                Log.e("BoardViewModel", "Nieoczekwiany błąd", e)
+                showError(null)
+
+            } finally {
+                _uiState.update { it.copy(isLoading = false, isDownloading = false) }
+            }
+        }
+    }
+
+    private fun startTimer() {
+        timerJob?.cancel()
+        timerJob = viewModelScope.launch {
+            while (true) {
+                val secondsLeft = repository.getSecondsLeft()
+                _uiState.update { it.copy(timeLeftInSeconds = secondsLeft) }
+
+                if (secondsLeft <= 0) break
+                delay(1.seconds)
+            }
+
+            delay(1.seconds)
+            resetBoard()
+            syncBoard()
+        }
     }
 
     private fun showError(message: String?) {
@@ -104,21 +139,11 @@ class BoardViewModel(
         }
     }
 
-    fun toggleTileVisited(index: Int) {
-        _uiState.update { currentState ->
-            if (currentState.boardPhase != BoardPhase.DISCOVERED) {
-                return@update currentState
-            }
+    private fun resetBoard() {
+        _uiState.value = BoardUiState(isInitialized = true)
+    }
 
-            val newVisited = if (index in currentState.visitedIndices) {
-                currentState.visitedIndices - index
-            } else {
-                currentState.visitedIndices + index
-            }
-
-            currentState.copy(
-                visitedIndices = newVisited
-            )
-        }
+    fun clearError() {
+        _uiState.update { it.copy(errorMessage = null) }
     }
 }

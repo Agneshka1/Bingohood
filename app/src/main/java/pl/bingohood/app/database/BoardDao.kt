@@ -25,6 +25,9 @@ interface BoardDao {
     @Query("UPDATE board SET has_bingo = 1 WHERE board_date = :boardDate")
     suspend fun markBingo(boardDate: String)
 
+    @Query("UPDATE board SET discovered = 1 WHERE board_date = :boardDate")
+    suspend fun markDiscovered(boardDate: String)
+
     @Query("UPDATE board SET boot_count = :bootCount, deadline = :deadline WHERE board_date = :boardDate")
     suspend fun updateBootCountAndDeadline(boardDate: String, deadline: Long, bootCount: Int)
 

@@ -23,7 +23,7 @@ class BoardRepository(
         return boardDao.getLatestBoardWithPlaces().map { it?.toModel() }
     }
 
-    override suspend fun syncGameplayState(): GameplayState {
+    override suspend fun syncGameplayState(onBoardDownload: () -> Unit): GameplayState {
         val bootCount = deviceClock.bootCount()
         val elapsed = deviceClock.elapsedRealtime()
         val latestBoard = boardDao.getLatestBoardWithPlaces().first()
@@ -31,6 +31,7 @@ class BoardRepository(
         try {
             val expiration = boardNetworkDataSource.getBingoExpiration()
             if (expiration.date != latestBoard?.board?.boardDate) {
+                onBoardDownload()
                 val todayBoard = expiration.toBoardEntity(elapsed, bootCount)
                 val places = boardNetworkDataSource.getTodayBoard().places
                     .mapIndexed { index, place -> place.toEntity(expiration.date, index) }
@@ -65,8 +66,15 @@ class BoardRepository(
 
     override suspend fun getSecondsLeft(): Int {
         val latestBoard = boardDao.getLatestBoardWithPlaces().first() ?: return 0;
+        if (latestBoard.board.bootCount != deviceClock.bootCount()) return 0
+
         val secondsLeft = (latestBoard.board.deadline - deviceClock.elapsedRealtime()) / 1000
         return secondsLeft.coerceAtLeast(0).toInt()
+    }
+
+    override suspend fun isRebootedSinceLastSync(): Boolean {
+        val latestBoard = boardDao.getLatestBoardWithPlaces().first() ?: return false
+        return latestBoard.board.bootCount != deviceClock.bootCount()
     }
 
     override suspend fun markPlaceAsVisited(boardDate: String, placeId: String) {
@@ -75,5 +83,9 @@ class BoardRepository(
 
     override suspend fun markBingo(boardDate: String) {
         boardDao.markBingo(boardDate)
+    }
+
+    override suspend fun markDiscovered(boardDate: String) {
+        boardDao.markDiscovered(boardDate)
     }
 }

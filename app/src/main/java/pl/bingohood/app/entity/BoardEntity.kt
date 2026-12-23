@@ -9,5 +9,6 @@ data class BoardEntity(
     @PrimaryKey @ColumnInfo(name = "board_date") val boardDate: String,
     val deadline: Long,
     @ColumnInfo(name = "boot_count") val bootCount: Int,
-    @ColumnInfo(name = "has_bingo") val hasBingo: Boolean=false
+    @ColumnInfo(name = "has_bingo") val hasBingo: Boolean=false,
+    val discovered: Boolean=false
 )

@@ -1,11 +1,12 @@
 package pl.bingohood.app.navigation
 
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -16,8 +17,6 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import pl.bingohood.app.board.BoardViewModel
-import pl.bingohood.app.board.BoardViewModelFactory
-import pl.bingohood.app.network.BoardNetworkDataSource
 import pl.bingohood.app.screen.AchievementsScreen
 import pl.bingohood.app.screen.BoardScreen
 import pl.bingohood.app.screen.GuideScreen
@@ -56,24 +55,19 @@ private fun AppNavHost(navController: NavHostController, modifier: Modifier = Mo
         modifier = modifier
     ) {
         composable<BoardRoute> {
-            val factory = remember {
-                BoardViewModelFactory(BoardNetworkDataSource())
-            }
-
-            val viewModel: BoardViewModel = viewModel(
-                factory = factory
-            )
+            val activity = LocalActivity.current as ComponentActivity
+            val viewModel: BoardViewModel = viewModel(viewModelStoreOwner = activity)
             val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
             BoardScreen(
                 boardPhase = uiState.boardPhase,
                 places = uiState.places,
                 timeLeftInSeconds = uiState.timeLeftInSeconds,
-                isLoading = uiState.isLoading,
+                isDownloading = uiState.isDownloading,
+                isInitialized = uiState.isInitialized,
                 visitedIndices = uiState.visitedIndices,
                 maxInLine = uiState.maxInLine,
                 bingoLineIndices = uiState.bingoLineIndices,
-                onTileClick = { viewModel.toggleTileVisited(it) },
                 onNavigateToGuide = {
                     navController.navigate(GuideRoute)
                 },
@@ -81,7 +75,9 @@ private fun AppNavHost(navController: NavHostController, modifier: Modifier = Mo
                     viewModel.discoverBoard()
                 },
                 errorMessage = uiState.errorMessage,
-                onErrorDismiss = viewModel::clearError
+                onErrorDismiss = viewModel::clearError,
+                isInternetRequired = uiState.isInternetRequired,
+                onExitApp = activity::finish
             )
         }
 

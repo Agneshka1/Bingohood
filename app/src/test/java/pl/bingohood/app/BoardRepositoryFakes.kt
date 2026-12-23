@@ -116,6 +116,11 @@ class FakeBoardDao : BoardDao {
         refresh()
     }
 
+    override suspend fun markDiscovered(boardDate: String) {
+        boards[boardDate]?.let { boards[boardDate] = it.copy(discovered = true) }
+        refresh()
+    }
+
     override suspend fun updateBootCountAndDeadline(boardDate: String, deadline: Long, bootCount: Int) {
         boards[boardDate]?.let { boards[boardDate] = it.copy(deadline = deadline, bootCount = bootCount) }
         refresh()

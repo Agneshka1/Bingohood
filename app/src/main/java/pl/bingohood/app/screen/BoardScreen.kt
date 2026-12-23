@@ -1,6 +1,7 @@
 package pl.bingohood.app.screen
 
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -59,7 +60,8 @@ fun BoardScreen(
     boardPhase: BoardPhase,
     places: List<BoardPlace>,
     timeLeftInSeconds: Int,
-    isLoading: Boolean = false,
+    isDownloading: Boolean = false,
+    isInitialized: Boolean = true,
     onNavigateToGuide: () -> Unit,
     onBoardDiscover: () -> Unit,
     modifier: Modifier = Modifier,
@@ -68,8 +70,22 @@ fun BoardScreen(
     bingoLineIndices: Set<Int> = emptySet(),
     onTileClick: (Int) -> Unit = {},
     errorMessage: String? = null,
-    onErrorDismiss: () -> Unit = {}
+    onErrorDismiss: () -> Unit = {},
+    isInternetRequired: Boolean = false,
+    onExitApp: () -> Unit = {}
 ) {
+    if (!isInitialized) {
+        Surface(
+            modifier = modifier.fillMaxSize(),
+            color = MaterialTheme.colorScheme.background
+        ) {}
+        return
+    }
+
+    if (isInternetRequired) {
+        InternetRequiredDialog(onExit = onExitApp)
+    }
+
     errorMessage?.let { message ->
         ErrorDialog(
             message = message,
@@ -201,7 +217,7 @@ fun BoardScreen(
                     BoardTimerCard(timeLeftInSeconds = timeLeftInSeconds)
                 } else {
                     BingohoodButton(
-                        text = if (isLoading) "Pobieranie planszy..." else "Odkryj planszę",
+                        text = if (isDownloading) "Pobieranie planszy..." else "Odkryj planszę",
                         onClick = onBoardDiscover,
                         modifier = Modifier.fillMaxWidth(),
                         iconRes = R.drawable.star_border,
@@ -467,6 +483,18 @@ fun BoardTile(
             )
         }
     }
+}
+
+@Composable
+fun InternetRequiredDialog(onExit: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = {},
+        title = { Text("Wystąpił błąd") },
+        text = { Text("Połącz się z internetem i uruchom aplikację ponownie.") },
+        confirmButton = {
+            TextButton(onClick = onExit) { Text("Wyjdź z aplikacji") }
+        }
+    )
 }
 
 @Composable
