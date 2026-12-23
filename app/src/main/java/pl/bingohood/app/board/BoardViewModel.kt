@@ -92,8 +92,11 @@ class BoardViewModel(private val repository: BoardRepositoryContract) : ViewMode
                     startTimer()
                 }
 
-                GameplayState.EXPIRED -> if (discoverWhenReady) {
-                    showError("Nie udało się pobrać nowej planszy. Sprawdź połączenie z internetem i spróbuj ponownie")
+                GameplayState.EXPIRED -> {
+                    timerJob?.cancel()
+                    if (discoverWhenReady) {
+                        showError("Nie udało się pobrać nowej planszy. Sprawdź połączenie z internetem i spróbuj ponownie")
+                    }
                 }
 
                 GameplayState.INTERNET_REQUIRED ->
@@ -118,12 +121,8 @@ class BoardViewModel(private val repository: BoardRepositoryContract) : ViewMode
     private fun startTimer() {
         timerJob?.cancel()
         timerJob = viewModelScope.launch {
-            while (true) {
-                val secondsLeft = repository.getSecondsLeft()
+            repository.secondsLeftCountdown().collect { secondsLeft ->
                 _uiState.update { it.copy(timeLeftInSeconds = secondsLeft) }
-
-                if (secondsLeft <= 0) break
-                delay(1.seconds)
             }
 
             delay(1.seconds)

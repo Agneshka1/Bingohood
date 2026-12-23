@@ -9,6 +9,7 @@ interface BoardRepositoryContract {
     fun getLatestBoard() : Flow<Board?>
     suspend fun syncGameplayState(onBoardDownload: () -> Unit = {}) : GameplayState
     suspend fun getSecondsLeft() : Int
+    fun secondsLeftCountdown() : Flow<Int>
     suspend fun isRebootedSinceLastSync() : Boolean
     suspend fun markPlaceAsVisited(boardDate: String, placeId: String)
     suspend fun markBingo(boardDate: String)

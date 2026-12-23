@@ -1,7 +1,9 @@
 package pl.bingohood.app.repository
 
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import pl.bingohood.app.clock.DeviceClockContract
 import pl.bingohood.app.database.BoardDao
@@ -10,6 +12,7 @@ import pl.bingohood.app.gameplay.GameplayState
 import pl.bingohood.app.model.Board
 import pl.bingohood.app.network.BoardNetworkDataSourceContract
 import pl.bingohood.app.network.BoardNetworkException
+import kotlin.time.Duration.Companion.seconds
 
 class BoardRepository(
     private val boardNetworkDataSource: BoardNetworkDataSourceContract,
@@ -65,10 +68,28 @@ class BoardRepository(
     }
 
     override suspend fun getSecondsLeft(): Int {
-        val latestBoard = boardDao.getLatestBoardWithPlaces().first() ?: return 0;
-        if (latestBoard.board.bootCount != deviceClock.bootCount()) return 0
+        return secondsUntil(validDeadline() ?: return 0)
+    }
 
-        val secondsLeft = (latestBoard.board.deadline - deviceClock.elapsedRealtime()) / 1000
+    override fun secondsLeftCountdown(): Flow<Int> = flow {
+        val deadline = validDeadline()
+        var secondsLeft = deadline?.let(::secondsUntil) ?: 0
+        emit(secondsLeft)
+
+        while (deadline != null && secondsLeft > 0) {
+            delay(1.seconds)
+            secondsLeft = secondsUntil(deadline)
+            emit(secondsLeft)
+        }
+    }
+
+    private suspend fun validDeadline(): Long? {
+        val board = boardDao.getLatestBoardWithPlaces().first()?.board ?: return null
+        return board.deadline.takeIf { board.bootCount == deviceClock.bootCount() }
+    }
+
+    private fun secondsUntil(deadline: Long): Int {
+        val secondsLeft = (deadline - deviceClock.elapsedRealtime()) / 1000
         return secondsLeft.coerceAtLeast(0).toInt()
     }
 
