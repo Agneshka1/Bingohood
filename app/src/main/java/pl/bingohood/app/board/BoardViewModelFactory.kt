@@ -4,9 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import pl.bingohood.app.repository.BoardRepositoryContract
 
-class BoardViewModelFactory(
-    private val repository: BoardRepositoryContract
-) : ViewModelProvider.Factory {
+class BoardViewModelFactory(private val repository: BoardRepositoryContract) : ViewModelProvider.Factory {
 
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
         if (modelClass.isAssignableFrom(BoardViewModel::class.java)) {

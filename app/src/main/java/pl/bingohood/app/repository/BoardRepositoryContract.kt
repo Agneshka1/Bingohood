@@ -1,9 +1,16 @@
 package pl.bingohood.app.repository
 
-import pl.bingohood.app.dto.BoardDto
-import pl.bingohood.app.dto.ExpirationDto
+import kotlinx.coroutines.flow.Flow
+import pl.bingohood.app.gameplay.GameplayState
+import pl.bingohood.app.model.Board
 
 interface BoardRepositoryContract {
-    suspend fun getTodayBoard(): BoardDto
-    suspend fun getBingoExpiration(): ExpirationDto
+
+    fun getLatestBoard() : Flow<Board?>
+    suspend fun syncGameplayState(onBoardDownload: () -> Unit = {}) : GameplayState
+    suspend fun getSecondsLeft() : Int
+    suspend fun isRebootedSinceLastSync() : Boolean
+    suspend fun markPlaceAsVisited(boardDate: String, placeId: String)
+    suspend fun markBingo(boardDate: String)
+    suspend fun markDiscovered(boardDate: String)
 }

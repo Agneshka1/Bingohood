@@ -1,4 +1,4 @@
-package pl.bingohood.app.stats
+package pl.bingohood.app.screen
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background

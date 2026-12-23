@@ -1,6 +1,7 @@
-package pl.bingohood.app.board
+package pl.bingohood.app.screen
 
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -37,6 +38,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
@@ -45,7 +47,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import pl.bingohood.app.R
-import pl.bingohood.app.place.Place
+import pl.bingohood.app.board.BoardPhase
+import pl.bingohood.app.model.BoardPlace
 import pl.bingohood.app.ui.components.BingohoodButton
 import pl.bingohood.app.ui.components.BingohoodHeader
 import kotlin.math.abs
@@ -55,9 +58,10 @@ const val UNKNOWN_PLACE = "?"
 @Composable
 fun BoardScreen(
     boardPhase: BoardPhase,
-    places: List<Place>,
+    places: List<BoardPlace>,
     timeLeftInSeconds: Int,
-    isLoading: Boolean = false,
+    isDownloading: Boolean = false,
+    isInitialized: Boolean = true,
     onNavigateToGuide: () -> Unit,
     onBoardDiscover: () -> Unit,
     modifier: Modifier = Modifier,
@@ -66,8 +70,22 @@ fun BoardScreen(
     bingoLineIndices: Set<Int> = emptySet(),
     onTileClick: (Int) -> Unit = {},
     errorMessage: String? = null,
-    onErrorDismiss: () -> Unit = {}
+    onErrorDismiss: () -> Unit = {},
+    isInternetRequired: Boolean = false,
+    onExitApp: () -> Unit = {}
 ) {
+    if (!isInitialized) {
+        Surface(
+            modifier = modifier.fillMaxSize(),
+            color = MaterialTheme.colorScheme.background
+        ) {}
+        return
+    }
+
+    if (isInternetRequired) {
+        InternetRequiredDialog(onExit = onExitApp)
+    }
+
     errorMessage?.let { message ->
         ErrorDialog(
             message = message,
@@ -199,7 +217,7 @@ fun BoardScreen(
                     BoardTimerCard(timeLeftInSeconds = timeLeftInSeconds)
                 } else {
                     BingohoodButton(
-                        text = if (isLoading) "Pobieranie planszy..." else "Odkryj planszę",
+                        text = if (isDownloading) "Pobieranie planszy..." else "Odkryj planszę",
                         onClick = onBoardDiscover,
                         modifier = Modifier.fillMaxWidth(),
                         iconRes = R.drawable.star_border,
@@ -370,7 +388,7 @@ fun BoardTimerCard(
 }
 
 @Composable
-private fun TimerDigitBox(text: String, textColor: androidx.compose.ui.graphics.Color) {
+private fun TimerDigitBox(text: String, textColor: Color) {
     Box(
         modifier = Modifier
             .height(48.dp)
@@ -465,6 +483,18 @@ fun BoardTile(
             )
         }
     }
+}
+
+@Composable
+fun InternetRequiredDialog(onExit: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = {},
+        title = { Text("Wystąpił błąd") },
+        text = { Text("Połącz się z internetem i uruchom aplikację ponownie.") },
+        confirmButton = {
+            TextButton(onClick = onExit) { Text("Wyjdź z aplikacji") }
+        }
+    )
 }
 
 @Composable

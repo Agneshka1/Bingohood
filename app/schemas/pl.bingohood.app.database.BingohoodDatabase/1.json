@@ -1,0 +1,156 @@
+{
+  "formatVersion": 1,
+  "database": {
+    "version": 1,
+    "identityHash": "6b0edde6b8020c45f5e66c3936fbe0ea",
+    "entities": [
+      {
+        "tableName": "board",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`board_date` TEXT NOT NULL, `deadline` INTEGER NOT NULL, `boot_count` INTEGER NOT NULL, `has_bingo` INTEGER NOT NULL, `discovered` INTEGER NOT NULL, PRIMARY KEY(`board_date`))",
+        "fields": [
+          {
+            "fieldPath": "boardDate",
+            "columnName": "board_date",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "deadline",
+            "columnName": "deadline",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "bootCount",
+            "columnName": "boot_count",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "hasBingo",
+            "columnName": "has_bingo",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "discovered",
+            "columnName": "discovered",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "board_date"
+          ]
+        }
+      },
+      {
+        "tableName": "board_place",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `board_date` TEXT NOT NULL, `position_index` INTEGER NOT NULL, `place_id` TEXT NOT NULL, `place_name` TEXT NOT NULL, `lat` REAL NOT NULL, `lon` REAL NOT NULL, `radius_metres` INTEGER NOT NULL, `visited` INTEGER NOT NULL, FOREIGN KEY(`board_date`) REFERENCES `board`(`board_date`) ON UPDATE CASCADE ON DELETE CASCADE )",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "boardDate",
+            "columnName": "board_date",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "positionIndex",
+            "columnName": "position_index",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "placeId",
+            "columnName": "place_id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "placeName",
+            "columnName": "place_name",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "lat",
+            "columnName": "lat",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "lon",
+            "columnName": "lon",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "radiusMetres",
+            "columnName": "radius_metres",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "visited",
+            "columnName": "visited",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_board_place_board_date_position_index",
+            "unique": true,
+            "columnNames": [
+              "board_date",
+              "position_index"
+            ],
+            "orders": [],
+            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_board_place_board_date_position_index` ON `${TABLE_NAME}` (`board_date`, `position_index`)"
+          },
+          {
+            "name": "index_board_place_board_date_place_id",
+            "unique": true,
+            "columnNames": [
+              "board_date",
+              "place_id"
+            ],
+            "orders": [],
+            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_board_place_board_date_place_id` ON `${TABLE_NAME}` (`board_date`, `place_id`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "board",
+            "onDelete": "CASCADE",
+            "onUpdate": "CASCADE",
+            "columns": [
+              "board_date"
+            ],
+            "referencedColumns": [
+              "board_date"
+            ]
+          }
+        ]
+      }
+    ],
+    "setupQueries": [
+      "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '6b0edde6b8020c45f5e66c3936fbe0ea')"
+    ]
+  }
+}

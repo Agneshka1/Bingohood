@@ -2,4 +2,8 @@
 <resources>
 
     <style name="Theme.Bingohood" parent="android:Theme.Material.Light.NoActionBar" />
+
+    <style name="Theme.Bingohood.Starting" parent="Theme.SplashScreen">
+        <item name="postSplashScreenTheme">@style/Theme.Bingohood</item>
+    </style>
 </resources>

@@ -1,4 +1,4 @@
-package pl.bingohood.app.guide
+package pl.bingohood.app.screen
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
