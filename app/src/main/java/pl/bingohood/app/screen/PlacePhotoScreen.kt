@@ -8,12 +8,15 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import pl.bingohood.app.model.BoardPlace
+import pl.bingohood.app.photo.PhotoState
 import pl.bingohood.app.ui.components.BingohoodHeader
+import pl.bingohood.app.photo.PhotoFrame
+import pl.bingohood.app.photo.toFrameContent
 
 @Composable
 fun PlacePhotoScreen(
@@ -37,12 +40,27 @@ fun PlacePhotoScreen(
                 onNavigateBack = onNavigateBack
             )
 
-            Text(
-                text = "Miejsce do zaliczenia: ${boardPlace.name}",
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.primary
-            )
+            Column(
+                modifier = Modifier.padding(top = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                Text(
+                    text = "POLE DO ZDOBYCIA",
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = 1.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+
+                Text(
+                    text = boardPlace.name,
+                    style = MaterialTheme.typography.headlineMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.primary
+                )
+            }
+
+            PhotoFrame(content = PhotoState.EMPTY.toFrameContent(), onClick = {})
         }
     }
 }
