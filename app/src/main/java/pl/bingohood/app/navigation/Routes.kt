@@ -13,3 +13,6 @@ object StatsRoute : Route
 
 @Serializable
 object AchievementsRoute : Route
+
+@Serializable
+data class PlacePhotoRoute(val id: String) : Route

@@ -68,7 +68,7 @@ fun BoardScreen(
     visitedIndices: Set<Int> = emptySet(),
     maxInLine: Int = 0,
     bingoLineIndices: Set<Int> = emptySet(),
-    onTileClick: (Int) -> Unit = {},
+    onTileClick: (String) -> Unit = {},
     errorMessage: String? = null,
     onErrorDismiss: () -> Unit = {},
     isInternetRequired: Boolean = false,
@@ -196,7 +196,7 @@ fun BoardScreen(
                                 isVisited = currentIndex in visitedIndices,
                                 isBingoLine = currentIndex in bingoLineIndices,
                                 enabled = boardPhase == BoardPhase.DISCOVERED,
-                                onClick = { onTileClick(currentIndex) },
+                                onClick = { onTileClick(places[currentIndex].id) },
                                 modifier = Modifier
                                     .weight(1f)
                                     .aspectRatio(1f)

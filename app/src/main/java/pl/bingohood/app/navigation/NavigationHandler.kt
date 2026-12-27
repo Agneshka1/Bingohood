@@ -16,10 +16,12 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.toRoute
 import pl.bingohood.app.board.BoardViewModel
 import pl.bingohood.app.screen.AchievementsScreen
 import pl.bingohood.app.screen.BoardScreen
 import pl.bingohood.app.screen.GuideScreen
+import pl.bingohood.app.screen.PlacePhotoScreen
 import pl.bingohood.app.screen.StatsScreen
 import pl.bingohood.app.ui.components.BingohoodBottomBar
 
@@ -49,16 +51,16 @@ fun NavigationHandler() {
 
 @Composable
 private fun AppNavHost(navController: NavHostController, modifier: Modifier = Modifier) {
+    val activity = LocalActivity.current as ComponentActivity
+    val viewModel: BoardViewModel = viewModel(viewModelStoreOwner = activity)
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+
     NavHost(
         navController = navController,
         startDestination = BoardRoute,
         modifier = modifier
     ) {
         composable<BoardRoute> {
-            val activity = LocalActivity.current as ComponentActivity
-            val viewModel: BoardViewModel = viewModel(viewModelStoreOwner = activity)
-            val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-
             BoardScreen(
                 boardPhase = uiState.boardPhase,
                 places = uiState.places,
@@ -74,6 +76,9 @@ private fun AppNavHost(navController: NavHostController, modifier: Modifier = Mo
                 onBoardDiscover = {
                     viewModel.discoverBoard()
                 },
+                onTileClick = {
+                    navController.navigate(PlacePhotoRoute(it))
+                },
                 errorMessage = uiState.errorMessage,
                 onErrorDismiss = viewModel::clearError,
                 isInternetRequired = uiState.isInternetRequired,
@@ -83,6 +88,17 @@ private fun AppNavHost(navController: NavHostController, modifier: Modifier = Mo
 
         composable<StatsRoute> { StatsScreen() }
         composable<AchievementsRoute> { AchievementsScreen() }
+
+        composable<PlacePhotoRoute> {
+            val placeId = it.toRoute<PlacePhotoRoute>().id
+
+            uiState.places.find { place -> place.id == placeId }?.let { place ->
+                PlacePhotoScreen(
+                    boardPlace = place,
+                    onNavigateBack = { navController.popBackStack() }
+                )
+            }
+        }
 
         composable<GuideRoute> {
             GuideScreen(
