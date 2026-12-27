@@ -53,7 +53,7 @@ import pl.bingohood.app.ui.components.ErrorDialog
 import pl.bingohood.app.ui.components.InternetRequiredDialog
 import kotlin.math.abs
 
-const val UNKNOWN_PLACE = "?"
+private const val UNKNOWN_PLACE = "?"
 
 @Composable
 fun BoardScreen(
