@@ -20,7 +20,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -28,7 +27,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -51,6 +49,8 @@ import pl.bingohood.app.board.BoardPhase
 import pl.bingohood.app.model.BoardPlace
 import pl.bingohood.app.ui.components.BingohoodButton
 import pl.bingohood.app.ui.components.BingohoodHeader
+import pl.bingohood.app.ui.components.ErrorDialog
+import pl.bingohood.app.ui.components.InternetRequiredDialog
 import kotlin.math.abs
 
 const val UNKNOWN_PLACE = "?"
@@ -483,35 +483,4 @@ fun BoardTile(
             )
         }
     }
-}
-
-@Composable
-fun InternetRequiredDialog(onExit: () -> Unit) {
-    AlertDialog(
-        onDismissRequest = {},
-        title = { Text("Wystąpił błąd") },
-        text = { Text("Połącz się z internetem i uruchom aplikację ponownie.") },
-        confirmButton = {
-            TextButton(onClick = onExit) { Text("Wyjdź z aplikacji") }
-        }
-    )
-}
-
-@Composable
-fun ErrorDialog(
-    message: String,
-    onDismiss: () -> Unit,
-    onRetry: () -> Unit
-) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text("Wystąpił błąd") },
-        text = { Text(message) },
-        confirmButton = {
-            TextButton(onClick = onRetry) { Text("Spróbuj ponownie") }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Zamknij") }
-        }
-    )
 }
