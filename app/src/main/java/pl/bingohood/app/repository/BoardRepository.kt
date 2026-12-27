@@ -40,7 +40,7 @@ class BoardRepository(
                     .mapIndexed { index, place -> place.toEntity(expiration.date, index) }
 
                 if (places.distinctBy { it.placeId }.size != 9) {
-                    throw BoardNetworkException.InvalidData(RuntimeException("Board cannot could not be prepared correctly"))
+                    throw BoardNetworkException.InvalidData(RuntimeException("Board could not be prepared correctly"))
                 }
 
                 transactionRunner.runInTransaction {
