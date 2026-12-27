@@ -39,6 +39,10 @@ class BoardRepository(
                 val places = boardNetworkDataSource.getTodayBoard().places
                     .mapIndexed { index, place -> place.toEntity(expiration.date, index) }
 
+                if (places.distinctBy { it.placeId }.size != 9) {
+                    throw BoardNetworkException.InvalidData(RuntimeException("Board cannot could not be prepared correctly"))
+                }
+
                 transactionRunner.runInTransaction {
                     boardDao.insertBoard(todayBoard)
                     boardDao.insertBoardPlaces(places)
