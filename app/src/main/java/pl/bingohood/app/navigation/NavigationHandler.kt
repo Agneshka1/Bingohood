@@ -6,8 +6,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -16,7 +19,14 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import java.time.Clock
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import pl.bingohood.app.board.BoardViewModel
+import pl.bingohood.app.database.BingohoodDatabase
+import pl.bingohood.app.repository.StatsRepository
 import pl.bingohood.app.screen.AchievementsScreen
 import pl.bingohood.app.screen.BoardScreen
 import pl.bingohood.app.screen.GuideScreen
@@ -41,18 +51,26 @@ fun NavigationHandler() {
                         launchSingleTop = true
                         restoreState = true
                     }
-                }
+                },
             )
-        }
-    ) { innerPadding -> AppNavHost(navController, modifier = Modifier.padding(innerPadding)) }
+        },
+    ) { innerPadding ->
+        AppNavHost(
+            navController = navController,
+            modifier = Modifier.padding(paddingValues = innerPadding),
+        )
+    }
 }
 
 @Composable
-private fun AppNavHost(navController: NavHostController, modifier: Modifier = Modifier) {
+private fun AppNavHost(
+    navController: NavHostController,
+    modifier: Modifier = Modifier,
+) {
     NavHost(
         navController = navController,
         startDestination = BoardRoute,
-        modifier = modifier
+        modifier = modifier,
     ) {
         composable<BoardRoute> {
             val activity = LocalActivity.current as ComponentActivity
@@ -77,16 +95,42 @@ private fun AppNavHost(navController: NavHostController, modifier: Modifier = Mo
                 errorMessage = uiState.errorMessage,
                 onErrorDismiss = viewModel::clearError,
                 isInternetRequired = uiState.isInternetRequired,
-                onExitApp = activity::finish
+                onExitApp = activity::finish,
             )
         }
 
-        composable<StatsRoute> { StatsScreen() }
+        composable<StatsRoute> {
+            val context = LocalContext.current
+            val appContext = remember(context) { context.applicationContext }
+            val statsScope = remember(appContext) {
+                CoroutineScope(SupervisorJob() + Dispatchers.IO)
+            }
+            val statsRepository = remember(appContext, statsScope) {
+                val database = BingohoodDatabase.getDatabase(appContext)
+                StatsRepository(
+                    statsDao = database.statsDao(),
+                    clock = Clock.systemDefaultZone(),
+                    scope = statsScope,
+                )
+            }
+
+            DisposableEffect(statsScope) {
+                onDispose {
+                    statsScope.cancel()
+                }
+            }
+
+            StatsScreen(
+                statsRepository = statsRepository,
+                modifier = modifier,
+            )
+        }
+
         composable<AchievementsRoute> { AchievementsScreen() }
 
         composable<GuideRoute> {
             GuideScreen(
-                onNavigateBack = { navController.popBackStack() }
+                onNavigateBack = { navController.popBackStack() },
             )
         }
     }
