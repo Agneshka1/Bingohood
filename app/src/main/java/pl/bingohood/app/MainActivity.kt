@@ -21,14 +21,8 @@ class MainActivity : ComponentActivity() {
         val boardViewModel = ViewModelProvider(this, BoardViewModelFactory(repository))[BoardViewModel::class.java]
         splashScreen.setKeepOnScreenCondition { !boardViewModel.uiState.value.isInitialized }
 
-        splashScreen.setKeepOnScreenCondition { !boardViewModel.uiState.value.isInitialized }
-
         val statsRepository = (application as BingohoodApplication).statsRepository
         ViewModelProvider(this, StatsViewModel.factory(statsRepository))[StatsViewModel::class.java]
-
-        enableEdgeToEdge()
-
-        enableEdgeToEdge()
 
         enableEdgeToEdge()
         setContent {
