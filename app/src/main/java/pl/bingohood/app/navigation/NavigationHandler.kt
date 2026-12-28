@@ -6,11 +6,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -19,14 +16,9 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import java.time.Clock
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.cancel
+import pl.bingohood.app.BingohoodApplication
+import pl.bingohood.app.viewmodel.StatsViewModel
 import pl.bingohood.app.board.BoardViewModel
-import pl.bingohood.app.database.BingohoodDatabase
-import pl.bingohood.app.repository.StatsRepository
 import pl.bingohood.app.screen.AchievementsScreen
 import pl.bingohood.app.screen.BoardScreen
 import pl.bingohood.app.screen.GuideScreen
@@ -100,29 +92,18 @@ private fun AppNavHost(
         }
 
         composable<StatsRoute> {
-            val context = LocalContext.current
-            val appContext = remember(context) { context.applicationContext }
-            val statsScope = remember(appContext) {
-                CoroutineScope(SupervisorJob() + Dispatchers.IO)
-            }
-            val statsRepository = remember(appContext, statsScope) {
-                val database = BingohoodDatabase.getDatabase(appContext)
-                StatsRepository(
-                    statsDao = database.statsDao(),
-                    clock = Clock.systemDefaultZone(),
-                    scope = statsScope,
-                )
-            }
+            val activity = LocalActivity.current as ComponentActivity
+            val application = activity.application as BingohoodApplication
 
-            DisposableEffect(statsScope) {
-                onDispose {
-                    statsScope.cancel()
-                }
-            }
+            val statsViewModel: StatsViewModel = viewModel(
+                viewModelStoreOwner = activity,
+                factory = StatsViewModel.factory(application.statsRepository)
+            )
+
+            val playerStats by statsViewModel.playerStats.collectAsStateWithLifecycle()
 
             StatsScreen(
-                statsRepository = statsRepository,
-                modifier = modifier,
+                playerStats = playerStats,
             )
         }
 
