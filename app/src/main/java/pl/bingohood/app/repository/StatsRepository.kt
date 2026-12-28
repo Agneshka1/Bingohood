@@ -10,7 +10,7 @@ import java.time.LocalDate
 import java.time.format.DateTimeParseException
 
 class StatsRepository(
-    private val statsDao: StatsDao,
+    statsDao: StatsDao,
     private val clock: Clock,
 ) : StatsRepositoryContract {
 
@@ -38,5 +38,3 @@ class StatsRepository(
         )
     }
 }
-
-@Rule

@@ -177,5 +177,3 @@ private fun MotivationalBanner(modifier: Modifier = Modifier) {
         }
     }
 }
-
-@Rule

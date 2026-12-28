@@ -116,5 +116,3 @@ private fun AppNavHost(
         }
     }
 }
-
-@Rule
