@@ -17,7 +17,8 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import pl.bingohood.app.BingohoodApplication
-import pl.bingohood.app.viewmodel.StatsViewModel
+import pl.bingohood.app.stats.StatsViewModel
+import pl.bingohood.app.stats.StatsViewModelFactory
 import pl.bingohood.app.board.BoardViewModel
 import pl.bingohood.app.screen.AchievementsScreen
 import pl.bingohood.app.screen.BoardScreen
@@ -97,7 +98,7 @@ private fun AppNavHost(
 
             val statsViewModel: StatsViewModel = viewModel(
                 viewModelStoreOwner = activity,
-                factory = StatsViewModel.factory(application.statsRepository)
+                factory = StatsViewModelFactory(application.statsRepository)
             )
 
             val playerStats by statsViewModel.playerStats.collectAsStateWithLifecycle()

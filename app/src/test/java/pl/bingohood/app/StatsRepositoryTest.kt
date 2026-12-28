@@ -28,7 +28,7 @@ class StatsRepositoryTest {
                 bingoWinsCount = 1,
                 activeDaysStreak = 2,
             ),
-            repository.playerStats.first(),
+            repository.getPlayerStats().first(),
         )
 
         dao.visitedPlacesFlow.value = 5
@@ -45,7 +45,7 @@ class StatsRepositoryTest {
                 bingoWinsCount = 2,
                 activeDaysStreak = 3,
             ),
-            repository.playerStats.first(),
+            repository.getPlayerStats().first(),
         )
     }
 
@@ -69,7 +69,7 @@ class StatsRepositoryTest {
 
         assertEquals(
             2,
-            repository.playerStats.first().activeDaysStreak,
+            repository.getPlayerStats().first().activeDaysStreak,
         )
     }
 }
