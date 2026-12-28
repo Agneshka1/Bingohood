@@ -25,5 +25,3 @@ class BingohoodApplication : Application() {
         StatsRepository(database.statsDao(), Clock.systemDefaultZone())
     }
 }
-
-@Rule
