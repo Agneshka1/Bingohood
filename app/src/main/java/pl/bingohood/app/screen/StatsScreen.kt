@@ -24,24 +24,20 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import pl.bingohood.app.R
 import pl.bingohood.app.model.PlayerStats
-import pl.bingohood.app.repository.StatsRepositoryContract
 import pl.bingohood.app.ui.components.BingohoodHeader
 
 @Composable
 fun StatsScreen(
-    statsRepository: StatsRepositoryContract,
+    playerStats: PlayerStats,
     modifier: Modifier = Modifier,
 ) {
-    val stats by statsRepository.playerStats.collectAsStateWithLifecycle()
 
     Surface(
         modifier = modifier.fillMaxSize(),
@@ -59,22 +55,19 @@ fun StatsScreen(
             StatCard(
                 iconRes = R.drawable.ic_location,
                 title = "Odwiedzone miejsca",
-                value = stats.visitedPlacesCount.toString(),
-                subtitle = "Wszystkie zaliczone lokalizacje",
+                value = playerStats.visitedPlacesCount.toString(),
             )
 
             StatCard(
                 iconRes = R.drawable.ic_star,
                 title = "Zdobyte Bingo",
-                value = stats.bingoWinsCount.toString(),
-                subtitle = "Ukończone linie na planszach",
+                value = playerStats.bingoWinsCount.toString(),
             )
 
             StatCard(
                 iconRes = R.drawable.ic_calendar,
                 title = "Aktywne dni",
-                value = stats.activeDaysStreak.toString(),
-                subtitle = "Dni z rzędu w grze",
+                value = playerStats.activeDaysStreak.toString(),
             )
 
             Spacer(modifier = Modifier.height(4.dp))
@@ -99,7 +92,6 @@ private fun StatCard(
     iconRes: Int,
     title: String,
     value: String,
-    subtitle: String,
     modifier: Modifier = Modifier,
 ) {
     Card(
@@ -148,11 +140,6 @@ private fun StatCard(
                     color = MaterialTheme.colorScheme.primary,
                 )
                 Spacer(modifier = Modifier.height(2.dp))
-                Text(
-                    text = subtitle,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
             }
         }
     }
