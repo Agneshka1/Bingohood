@@ -1,4 +1,4 @@
-package pl.bingohood.app.gameplay
+package pl.bingohood.app.stats
 
 import java.time.LocalDate
 

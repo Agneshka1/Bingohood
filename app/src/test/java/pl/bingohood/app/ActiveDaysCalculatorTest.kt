@@ -2,7 +2,7 @@ package pl.bingohood.app
 
 import org.junit.Assert.assertEquals
 import org.junit.Test
-import pl.bingohood.app.gameplay.ActiveDaysCalculator
+import pl.bingohood.app.stats.ActiveDaysCalculator
 import java.time.LocalDate
 
 class ActiveDaysCalculatorTest {
