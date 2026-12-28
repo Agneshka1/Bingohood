@@ -4,5 +4,5 @@ import kotlinx.coroutines.flow.Flow
 import pl.bingohood.app.model.PlayerStats
 
 interface StatsRepositoryContract {
-    val playerStats: Flow<PlayerStats>
+    fun getPlayerStats(): Flow<PlayerStats>
 }

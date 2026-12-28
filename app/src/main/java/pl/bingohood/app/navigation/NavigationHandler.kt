@@ -25,8 +25,9 @@ import pl.bingohood.app.screen.BoardScreen
 import pl.bingohood.app.screen.GuideScreen
 import pl.bingohood.app.screen.PlacePhotoScreen
 import pl.bingohood.app.screen.StatsScreen
+import pl.bingohood.app.stats.StatsViewModel
+import pl.bingohood.app.stats.StatsViewModelFactory
 import pl.bingohood.app.ui.components.BingohoodBottomBar
-import pl.bingohood.app.viewmodel.StatsViewModel
 
 @Composable
 fun NavigationHandler() {
@@ -95,7 +96,7 @@ private fun AppNavHost(navController: NavHostController, modifier: Modifier = Mo
             val application = activity.application as BingohoodApplication
             val statsViewModel: StatsViewModel = viewModel(
                 viewModelStoreOwner = activity,
-                factory = StatsViewModel.factory(application.statsRepository)
+                factory = StatsViewModelFactory(application.statsRepository)
             )
             val playerStats by statsViewModel.playerStats.collectAsStateWithLifecycle()
 
