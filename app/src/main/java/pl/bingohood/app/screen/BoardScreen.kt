@@ -498,7 +498,8 @@ fun BoardTile(
                 },
                 color = textColor,
                 textAlign = TextAlign.Center,
-                maxLines = 3,
+                lineHeight = if (isPlaceholder) 28.sp else 18.sp,
+                maxLines = 4,
                 overflow = TextOverflow.Ellipsis
             )
         }
