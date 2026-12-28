@@ -11,6 +11,7 @@ import pl.bingohood.app.entity.BoardPlaceEntity
 @Database(entities = [BoardEntity::class, BoardPlaceEntity::class], version = 1)
 abstract class BingohoodDatabase : RoomDatabase() {
     abstract fun boardDao(): BoardDao
+    abstract fun statsDao(): StatsDao
 
     companion object {
         @Volatile

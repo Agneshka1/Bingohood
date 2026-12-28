@@ -24,51 +24,57 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import pl.bingohood.app.R
+import pl.bingohood.app.model.PlayerStats
+import pl.bingohood.app.repository.StatsRepositoryContract
 import pl.bingohood.app.ui.components.BingohoodHeader
 
-// TODO: Na późniejszym etapie należy zaimplementować logikę zliczania statystyk w kodzie
 @Composable
 fun StatsScreen(
-    modifier: Modifier = Modifier
+    statsRepository: StatsRepositoryContract,
+    modifier: Modifier = Modifier,
 ) {
+    val stats by statsRepository.playerStats.collectAsStateWithLifecycle()
+
     Surface(
         modifier = modifier.fillMaxSize(),
-        color = MaterialTheme.colorScheme.background
+        color = MaterialTheme.colorScheme.background,
     ) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(30.dp)
+                .verticalScroll(state = rememberScrollState())
+                .padding(all = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(30.dp),
         ) {
             HeaderSection()
 
             StatCard(
                 iconRes = R.drawable.ic_location,
                 title = "Odwiedzone miejsca",
-                value = "0",
-                subtitle = "Wszystkie zaliczone lokalizacje"
+                value = stats.visitedPlacesCount.toString(),
+                subtitle = "Wszystkie zaliczone lokalizacje",
             )
 
             StatCard(
                 iconRes = R.drawable.ic_star,
                 title = "Zdobyte Bingo",
-                value = "0",
-                subtitle = "Ukończone linie na planszach"
+                value = stats.bingoWinsCount.toString(),
+                subtitle = "Ukończone linie na planszach",
             )
 
             StatCard(
                 iconRes = R.drawable.ic_calendar,
                 title = "Aktywne dni",
-                value = "0",
-                subtitle = "Dni z rzędu w grze"
+                value = stats.activeDaysStreak.toString(),
+                subtitle = "Dni z rzędu w grze",
             )
 
             Spacer(modifier = Modifier.height(4.dp))
@@ -82,7 +88,7 @@ fun StatsScreen(
 private fun HeaderSection(modifier: Modifier = Modifier) {
     Column(
         modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         BingohoodHeader(subtitle = "Twoje Statystyki")
     }
@@ -94,34 +100,34 @@ private fun StatCard(
     title: String,
     value: String,
     subtitle: String,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     Card(
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(size = 16.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(20.dp),
-            verticalAlignment = Alignment.CenterVertically
+                .padding(all = 20.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
             Box(
                 modifier = Modifier
                     .size(52.dp)
                     .background(
                         color = MaterialTheme.colorScheme.secondary.copy(alpha = 0.15f),
-                        shape = CircleShape
+                        shape = CircleShape,
                     ),
-                contentAlignment = Alignment.Center
+                contentAlignment = Alignment.Center,
             ) {
                 Icon(
                     painter = painterResource(id = iconRes),
                     contentDescription = title,
                     tint = MaterialTheme.colorScheme.secondary,
-                    modifier = Modifier.size(26.dp)
+                    modifier = Modifier.size(26.dp),
                 )
             }
 
@@ -132,20 +138,20 @@ private fun StatCard(
                     text = title,
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSurface
+                    color = MaterialTheme.colorScheme.onSurface,
                 )
                 Spacer(modifier = Modifier.height(2.dp))
                 Text(
                     text = value,
                     style = MaterialTheme.typography.displayMedium,
                     fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary
+                    color = MaterialTheme.colorScheme.primary,
                 )
                 Spacer(modifier = Modifier.height(2.dp))
                 Text(
                     text = subtitle,
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         }
@@ -153,35 +159,33 @@ private fun StatCard(
 }
 
 @Composable
-private fun MotivationalBanner(
-    modifier: Modifier = Modifier
-) {
+private fun MotivationalBanner(modifier: Modifier = Modifier) {
     Card(
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(size = 16.dp),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.secondary.copy(alpha = 0.1f)
+            containerColor = MaterialTheme.colorScheme.secondary.copy(alpha = 0.1f),
         ),
-        border = BorderStroke(1.dp, color = MaterialTheme.colorScheme.secondary)
+        border = BorderStroke(width = 1.dp, color = MaterialTheme.colorScheme.secondary),
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(16.dp),
+                .padding(all = 16.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Icon(
                 painter = painterResource(id = R.drawable.ic_fire),
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.secondary,
-                modifier = Modifier.size(24.dp)
+                modifier = Modifier.size(24.dp),
             )
             Text(
                 text = "Graj codziennie, aby utrzymać serię!",
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.primary
+                color = MaterialTheme.colorScheme.primary,
             )
         }
     }
