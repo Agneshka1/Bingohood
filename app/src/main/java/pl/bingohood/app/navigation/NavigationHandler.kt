@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -129,12 +130,18 @@ private fun AppNavHost(navController: NavHostController, modifier: Modifier = Mo
 
         composable<PlacePhotoRoute> {
             val placeId = it.toRoute<PlacePhotoRoute>().id
+            val place = uiState.places.find { place -> place.id == placeId }
 
-            uiState.places.find { place -> place.id == placeId }?.let { place ->
+            if (place != null) {
                 PlacePhotoScreen(
                     boardPlace = place,
                     onNavigateBack = { navController.popBackStack() }
                 )
+
+            } else if (uiState.isInitialized) {
+                LaunchedEffect(Unit) {
+                    navController.popBackStack(BoardRoute, inclusive = false)
+                }
             }
         }
 
