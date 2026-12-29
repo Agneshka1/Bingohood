@@ -106,11 +106,6 @@ class BoardRepository(
         return secondsLeft.coerceAtLeast(0).toInt()
     }
 
-    override suspend fun isRebootedSinceLastSync(): Boolean {
-        val savedBoard = boardDao.getLatestBoardWithPlaces().first() ?: return false
-        return savedBoard.board.bootCount != deviceClock.bootCount()
-    }
-
     override suspend fun markPlaceAsVisited(boardDate: String, placeId: String) {
         boardDao.markPlaceAsVisited(boardDate, placeId)
     }

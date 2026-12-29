@@ -29,8 +29,9 @@ class BoardViewModel(private val repository: BoardRepositoryContract) : ViewMode
         viewModelScope.launch {
             val board = repository.getLatestBoard().first()
 
-            if (board?.discovered == true && repository.isRebootedSinceLastSync()) {
+            if (board?.discovered == true) {
                 sync()
+                if (repository.getSecondsLeft() > 0) startTimer()
             } else {
                 showBoard(board)
                 if (uiState.value.timeLeftInSeconds > 0) startTimer()
