@@ -1,0 +1,30 @@
+package pl.bingohood.app.photo
+
+import android.net.Uri
+import androidx.lifecycle.ViewModel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+
+class PlacePhotoViewModel : ViewModel() {
+
+    private val _uiState = MutableStateFlow(PlacePhotoUiState())
+    val uiState: StateFlow<PlacePhotoUiState> = _uiState.asStateFlow()
+    private var pendingPhotoUri: Uri? = null
+
+    fun savePendingUri(uri: Uri) {
+        pendingPhotoUri = uri
+    }
+
+    fun onCameraResult(isPhotoTaken: Boolean) {
+        if (isPhotoTaken) {
+            _uiState.update {
+                it.copy(
+                    photoUri = pendingPhotoUri,
+                    photoState = PhotoState.PROCESSING
+                )
+            }
+        }
+    }
+}

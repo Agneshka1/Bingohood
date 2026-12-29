@@ -2,6 +2,8 @@ package pl.bingohood.app.navigation
 
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.LocalActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
@@ -9,6 +11,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -20,6 +23,8 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import pl.bingohood.app.BingohoodApplication
 import pl.bingohood.app.board.BoardViewModel
+import pl.bingohood.app.photo.PlacePhotoViewModel
+import pl.bingohood.app.photo.createPhotoUri
 import pl.bingohood.app.screen.AchievementsScreen
 import pl.bingohood.app.screen.BoardScreen
 import pl.bingohood.app.screen.GuideScreen
@@ -108,10 +113,24 @@ private fun AppNavHost(navController: NavHostController, modifier: Modifier = Mo
         composable<PlacePhotoRoute> {
             val placeId = it.toRoute<PlacePhotoRoute>().id
             val place = uiState.places.find { place -> place.id == placeId }
+            val photoViewModel: PlacePhotoViewModel = viewModel()
+            val photoUiState by photoViewModel.uiState.collectAsStateWithLifecycle()
+
+            val context = LocalContext.current
+            val takePicture = rememberLauncherForActivityResult(
+                contract = ActivityResultContracts.TakePicture(),
+                onResult = { isPhotoTaken -> photoViewModel.onCameraResult(isPhotoTaken) }
+            )
 
             if (place != null) {
                 PlacePhotoScreen(
                     boardPlace = place,
+                    photoState = photoUiState.photoState,
+                    onPhotoClick =  {
+                        val uri = createPhotoUri(context)
+                        photoViewModel.savePendingUri(uri)
+                        takePicture.launch(uri)
+                    },
                     onNavigateBack = { navController.popBackStack() }
                 )
 

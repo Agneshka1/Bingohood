@@ -21,7 +21,9 @@ import pl.bingohood.app.photo.toFrameContent
 @Composable
 fun PlacePhotoScreen(
     boardPlace: BoardPlace,
+    photoState: PhotoState,
     modifier: Modifier = Modifier,
+    onPhotoClick: () -> Unit = {},
     onNavigateBack: () -> Unit = {}
 ) {
     Surface(
@@ -60,7 +62,7 @@ fun PlacePhotoScreen(
                 )
             }
 
-            PhotoFrame(content = PhotoState.EMPTY.toFrameContent(), onClick = {})
+            PhotoFrame(content = photoState.toFrameContent(), onClick = onPhotoClick)
         }
     }
 }
