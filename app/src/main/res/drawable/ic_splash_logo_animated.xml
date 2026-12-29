@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:drawable="@drawable/ic_splash_logo">
+    <target android:name="heart">
+        <aapt:attr name="android:animation">
+            <objectAnimator
+                android:duration="1300"
+                android:interpolator="@android:interpolator/linear"
+                android:repeatCount="infinite">
+                <propertyValuesHolder
+                    android:propertyName="scaleX"
+                    android:valueType="floatType">
+                    <keyframe android:fraction="0" android:value="1" />
+                    <keyframe android:fraction="0.14" android:value="1.11" android:interpolator="@android:interpolator/accelerate_decelerate" />
+                    <keyframe android:fraction="0.28" android:value="1" android:interpolator="@android:interpolator/accelerate_decelerate" />
+                    <keyframe android:fraction="0.42" android:value="1.11" android:interpolator="@android:interpolator/accelerate_decelerate" />
+                    <keyframe android:fraction="0.7" android:value="1" android:interpolator="@android:interpolator/accelerate_decelerate" />
+                    <keyframe android:fraction="1" android:value="1" android:interpolator="@android:interpolator/accelerate_decelerate" />
+                </propertyValuesHolder>
+                <propertyValuesHolder
+                    android:propertyName="scaleY"
+                    android:valueType="floatType">
+                    <keyframe android:fraction="0" android:value="1" />
+                    <keyframe android:fraction="0.14" android:value="1.11" android:interpolator="@android:interpolator/accelerate_decelerate" />
+                    <keyframe android:fraction="0.28" android:value="1" android:interpolator="@android:interpolator/accelerate_decelerate" />
+                    <keyframe android:fraction="0.42" android:value="1.11" android:interpolator="@android:interpolator/accelerate_decelerate" />
+                    <keyframe android:fraction="0.7" android:value="1" android:interpolator="@android:interpolator/accelerate_decelerate" />
+                    <keyframe android:fraction="1" android:value="1" android:interpolator="@android:interpolator/accelerate_decelerate" />
+                </propertyValuesHolder>
+            </objectAnimator>
+        </aapt:attr>
+    </target>
+</animated-vector>
