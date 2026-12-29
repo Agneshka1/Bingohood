@@ -19,7 +19,8 @@ class StatsRepository(
             statsDao.observeVisitedPlacesCount(),
             statsDao.observeBingoWinsCount(),
             statsDao.observeVisitedDates(),
-        ) { visitedPlacesCount, bingoWinsCount, rawDates ->
+            statsDao.observeMaxPlacesInOneDay(),
+        ) { visitedPlacesCount, bingoWinsCount, rawDates, maxPlacesInOneDay ->
             val today = LocalDate.now(clock)
             val parsedDates = rawDates.mapNotNull { raw ->
                 try {
@@ -36,6 +37,7 @@ class StatsRepository(
                     visitedDates = parsedDates,
                     today = today,
                 ),
+                maxPlacesInOneDay = maxPlacesInOneDay,
             )
         }
     }
