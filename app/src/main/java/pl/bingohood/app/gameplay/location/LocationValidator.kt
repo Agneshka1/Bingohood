@@ -8,12 +8,12 @@ import kotlin.math.sqrt
 
 private const val EARTH_RADIUS_METRES = 6_371_000
 
-fun isAtCorrectLocation(boardPlace: BoardPlace, userLat: Double, userLon: Double) : Boolean {
+fun isAtCorrectLocation(boardPlace: BoardPlace, userLocation: UserLocation) : Boolean {
     val placeLatRadians = Math.toRadians(boardPlace.lat)
-    val userLatRadians = Math.toRadians(userLat)
+    val userLatRadians = Math.toRadians(userLocation.lat)
 
-    val latDelta = Math.toRadians(boardPlace.lat - userLat)
-    val lonDelta = Math.toRadians(boardPlace.lon - userLon)
+    val latDelta = Math.toRadians(boardPlace.lat - userLocation.lat)
+    val lonDelta = Math.toRadians(boardPlace.lon - userLocation.lon)
 
     val a = sin(latDelta / 2) * sin(latDelta / 2) +
             cos(userLatRadians) * cos(placeLatRadians) *
