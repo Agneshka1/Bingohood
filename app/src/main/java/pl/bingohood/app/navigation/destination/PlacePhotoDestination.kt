@@ -16,8 +16,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import pl.bingohood.app.board.BoardUiState
 import pl.bingohood.app.navigation.BoardRoute
-import pl.bingohood.app.photo.PlacePhotoViewModel
-import pl.bingohood.app.photo.createPhotoUri
+import pl.bingohood.app.gameplay.photo.PlacePhotoViewModel
+import pl.bingohood.app.gameplay.photo.createPhotoUri
 import pl.bingohood.app.screen.PlacePhotoScreen
 
 @Composable

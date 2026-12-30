@@ -1,4 +1,4 @@
-package pl.bingohood.app.photo
+package pl.bingohood.app.gameplay.photo
 
 import androidx.compose.ui.graphics.Color
 

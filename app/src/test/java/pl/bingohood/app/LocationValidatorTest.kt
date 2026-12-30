@@ -3,7 +3,7 @@ package pl.bingohood.app
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import pl.bingohood.app.gameplay.isAtCorrectLocation
+import pl.bingohood.app.gameplay.location.isAtCorrectLocation
 import pl.bingohood.app.model.BoardPlace
 
 private const val PLACE_LAT = 54.3498

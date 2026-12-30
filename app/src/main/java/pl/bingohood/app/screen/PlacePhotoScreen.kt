@@ -13,10 +13,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import pl.bingohood.app.model.BoardPlace
-import pl.bingohood.app.photo.PhotoState
+import pl.bingohood.app.gameplay.photo.PhotoState
 import pl.bingohood.app.ui.components.BingohoodHeader
-import pl.bingohood.app.photo.PhotoFrame
-import pl.bingohood.app.photo.toFrameContent
+import pl.bingohood.app.gameplay.photo.PhotoFrame
+import pl.bingohood.app.gameplay.photo.toFrameContent
 import pl.bingohood.app.ui.components.ErrorDialog
 
 @Composable

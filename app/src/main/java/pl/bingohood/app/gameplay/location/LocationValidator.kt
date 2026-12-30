@@ -1,4 +1,4 @@
-package pl.bingohood.app.gameplay
+package pl.bingohood.app.gameplay.location
 
 import pl.bingohood.app.model.BoardPlace
 import kotlin.math.atan2
