@@ -40,7 +40,7 @@ fun PlacePhotoDestination(
 
     val takePicture = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.TakePicture(),
-        onResult = { isPhotoTaken -> photoViewModel.onCameraResult(isPhotoTaken) }
+        onResult = { isPhotoTaken -> place?.let { photoViewModel.onCameraResult(isPhotoTaken, it) } }
     )
 
     val locationPermission = rememberLauncherForActivityResult(
@@ -48,13 +48,13 @@ fun PlacePhotoDestination(
         onResult = { permissions ->
             val isGranted = permissions[Manifest.permission.ACCESS_FINE_LOCATION] == true
 
-            if (isGranted) {
+            if (!isGranted) {
+                photoViewModel.showLocationDeniedError()
+
+            } else if (photoViewModel.checkGpsEnabled()) {
                 val uri = createPhotoUri(context)
                 photoViewModel.savePendingUri(uri)
                 takePicture.launch(uri)
-
-            } else {
-                photoViewModel.showLocationDeniedError()
             }
         }
     )
@@ -75,8 +75,13 @@ fun PlacePhotoDestination(
             locationErrorMessage = photoUiState.errorMessage,
             onErrorDismiss = { photoViewModel.clearError() },
             onOpenSettings = {
+                if (photoUiState.isGpsDisabled) {
+                    openLocationSettings(context)
+
+                } else {
+                    openAppSettings(context)
+                }
                 photoViewModel.clearError()
-                openAppSettings(context)
             }
         )
 
@@ -85,6 +90,10 @@ fun PlacePhotoDestination(
             navController.popBackStack(BoardRoute, inclusive = false)
         }
     }
+}
+
+private fun openLocationSettings(context: Context) {
+    context.startActivity(Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS))
 }
 
 private fun openAppSettings(context: Context) {

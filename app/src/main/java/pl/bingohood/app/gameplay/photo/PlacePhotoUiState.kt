@@ -5,5 +5,6 @@ import android.net.Uri
 data class PlacePhotoUiState(
     val photoState: PhotoState = PhotoState.EMPTY,
     val photoUri: Uri? = null,
-    val errorMessage: String? = null
+    val errorMessage: String? = null,
+    val isGpsDisabled: Boolean = false
 )

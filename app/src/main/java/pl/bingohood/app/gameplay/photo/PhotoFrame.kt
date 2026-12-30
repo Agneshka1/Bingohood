@@ -69,7 +69,7 @@ fun PhotoState.toFrameContent(): PhotoFrameContent {
 
         PhotoState.ACCEPTED -> PhotoFrameContent(
             title = "Pole zaliczone",
-            subtitle = "Miejsce dodane do planszy",
+            subtitle = "Plansza została zaaktualizowana",
             icon = R.drawable.check,
             iconColor = colors.onTertiaryContainer,
             iconBackground = colors.tertiaryContainer,
@@ -79,8 +79,8 @@ fun PhotoState.toFrameContent(): PhotoFrameContent {
         )
 
         PhotoState.REJECTED -> PhotoFrameContent(
-            title = "Zdjęcie odrzucone",
-            subtitle = "Dotknij, aby zrobić zdjęcie ponownie",
+            title = "Jesteś za daleko od miejsca",
+            subtitle = "Podejdź bliżej i spróbuj ponownie",
             icon = R.drawable.close,
             iconColor = colors.error,
             iconBackground = colors.error.copy(alpha = 0.1f),
