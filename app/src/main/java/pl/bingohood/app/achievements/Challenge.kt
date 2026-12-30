@@ -28,31 +28,31 @@ data class Challenge(
 
 val defaultChallenges: List<Challenge> = listOf(
     Challenge(
-        title = "Zdobądź pierwsze bingo",
+        title = "Pierwsze Bingo",
         type = ChallengeType.BINGO_WINS,
         target = 1,
-        description = "Ukończ pierwszą linię na planszy bingo",
+        description = "Zdobądź pierwsze bingo",
         iconRes = R.drawable.achievements,
     ),
     Challenge(
-        title = "Odwiedź 10 miejsc",
+        title = "Odkrywca",
         type = ChallengeType.VISITED_PLACES,
         target = 10,
-        description = "Odwiedź łącznie 10 różnych miejsc w mieście",
+        description = "Odwiedź 10 różnych miejsc",
         iconRes = R.drawable.baseline_explore_24,
     ),
     Challenge(
-        title = "Zdobądź 15 bingo",
+        title = "Weteran Bingo",
         type = ChallengeType.BINGO_WINS,
         target = 15,
-        description = "Zdobądź w sumie 15 wygranych plansz bingo",
+        description = "Zdobądź 15 bingo",
         iconRes = R.drawable.baseline_workspace_premium_24,
     ),
     Challenge(
-        title = "Odwiedź 5 miejsc jednego dnia",
+        title = "Maratończyk",
         type = ChallengeType.PLACES_IN_ONE_DAY,
         target = 5,
-        description = "Odwiedź co najmniej 5 miejsc w ciągu jednego dnia",
+        description = "Odwiedź 5 miejsc jednego dnia",
         iconRes = R.drawable.baseline_schedule_24,
     ),
 )
