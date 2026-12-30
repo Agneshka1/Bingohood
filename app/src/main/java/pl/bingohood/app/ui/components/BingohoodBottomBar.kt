@@ -1,26 +1,18 @@
 package pl.bingohood.app.ui.components
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.indication
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
@@ -66,16 +58,12 @@ private fun BottomBarItem(
     selected: Boolean,
     onClick: () -> Unit
 ) {
-    val colors = NavigationBarItemDefaults.colors(
-        indicatorColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)
-    )
-
-    val interactionSource = remember { MutableInteractionSource() }
+    val colors = NavigationBarItemDefaults.colors()
 
     Column(
         modifier = Modifier.selectable(
             selected = selected,
-            interactionSource = interactionSource,
+            interactionSource = null,
             indication = null,
             role = Role.Tab,
             onClick = onClick
@@ -84,19 +72,13 @@ private fun BottomBarItem(
         verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
         Box(
-            modifier = Modifier
-                .size(width = 64.dp, height = 32.dp)
-                .clip(RoundedCornerShape(16.dp))
-                .background(
-                    color = if (selected) colors.selectedIndicatorColor else Color.Transparent
-                )
-                .indication(interactionSource, ripple()),
+            modifier = Modifier.size(width = 64.dp, height = 32.dp),
             contentAlignment = Alignment.Center
         ) {
             Icon(
                 painter = painterResource(item.icon),
                 contentDescription = null,
-                tint = if (selected) colors.selectedIconColor else colors.unselectedIconColor
+                tint = if (selected) colors.selectedTextColor else colors.unselectedTextColor
             )
         }
 
