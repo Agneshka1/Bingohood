@@ -12,10 +12,10 @@ class LocationProviderImpl(private val context: Context) : LocationProviderContr
 
     @RequiresPermission(allOf = [Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION])
     override suspend fun getUserLocation(): UserLocation? {
-        val locationService = LocationServices.getFusedLocationProviderClient(context)
+        val locationClient = LocationServices.getFusedLocationProviderClient(context)
 
         try {
-            val currentLocation = locationService.getCurrentLocation(
+            val currentLocation = locationClient.getCurrentLocation(
                 Priority.PRIORITY_HIGH_ACCURACY,
                 null)
                 .await() ?: return null
