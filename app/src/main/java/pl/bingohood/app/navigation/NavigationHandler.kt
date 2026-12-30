@@ -108,7 +108,21 @@ private fun AppNavHost(
             )
         }
 
-        composable<AchievementsRoute> { AchievementsScreen() }
+        composable<AchievementsRoute> {
+            val activity = LocalActivity.current as ComponentActivity
+            val application = activity.application as BingohoodApplication
+
+            val statsViewModel: StatsViewModel = viewModel(
+                viewModelStoreOwner = activity,
+                factory = StatsViewModelFactory(application.statsRepository),
+            )
+
+            val playerStats by statsViewModel.playerStats.collectAsStateWithLifecycle()
+
+            AchievementsScreen(
+                playerStats = playerStats,
+            )
+        }
 
         composable<GuideRoute> {
             GuideScreen(

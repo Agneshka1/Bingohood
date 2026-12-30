@@ -39,14 +39,14 @@ val defaultChallenges: List<Challenge> = listOf(
         type = ChallengeType.VISITED_PLACES,
         target = 10,
         description = "Odwiedź łącznie 10 różnych miejsc w mieście",
-        iconRes = R.drawable.ic_location,
+        iconRes = R.drawable.baseline_explore_24,
     ),
     Challenge(
         title = "Zdobądź 15 bingo",
         type = ChallengeType.BINGO_WINS,
         target = 15,
         description = "Zdobądź w sumie 15 wygranych plansz bingo",
-        iconRes = R.drawable.achievements,
+        iconRes = R.drawable.baseline_workspace_premium_24,
     ),
     Challenge(
         title = "Odwiedź 5 miejsc jednego dnia",
