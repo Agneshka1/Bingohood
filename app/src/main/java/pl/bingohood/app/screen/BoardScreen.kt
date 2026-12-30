@@ -57,7 +57,6 @@ import pl.bingohood.app.model.BoardPlace
 import pl.bingohood.app.ui.components.BingohoodButton
 import pl.bingohood.app.ui.components.BingohoodHeader
 import pl.bingohood.app.ui.components.ErrorDialog
-import pl.bingohood.app.ui.components.InternetRequiredDialog
 import kotlin.math.abs
 
 private const val UNKNOWN_PLACE = "?"
@@ -90,17 +89,23 @@ fun BoardScreen(
     }
 
     if (isInternetRequired) {
-        InternetRequiredDialog(onExit = onExitApp)
+        ErrorDialog(
+            message = "Połącz się z internetem i uruchom aplikację ponownie.",
+            confirmText = "Wyjdź z aplikacji",
+            onConfirm = onExitApp
+        )
     }
 
     errorMessage?.let { message ->
         ErrorDialog(
             message = message,
-            onDismiss = onErrorDismiss,
-            onRetry = {
+            confirmText = "Spróbuj ponownie",
+            onConfirm = {
                 onErrorDismiss()
                 onBoardDiscover()
-            }
+            },
+            dismissText = "Zamknij",
+            onDismiss = onErrorDismiss
         )
     }
 

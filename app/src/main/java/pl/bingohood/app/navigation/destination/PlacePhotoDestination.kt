@@ -1,5 +1,10 @@
 package pl.bingohood.app.navigation.destination
 
+import android.Manifest
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
@@ -31,16 +36,41 @@ fun PlacePhotoDestination(
         onResult = { isPhotoTaken -> photoViewModel.onCameraResult(isPhotoTaken) }
     )
 
+    val locationPermission = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestMultiplePermissions(),
+        onResult = { permissions ->
+            val isGranted = permissions[Manifest.permission.ACCESS_FINE_LOCATION] == true
+
+            if (isGranted) {
+                val uri = createPhotoUri(context)
+                photoViewModel.savePendingUri(uri)
+                takePicture.launch(uri)
+
+            } else {
+                photoViewModel.showLocationDeniedError()
+            }
+        }
+    )
+
     if (place != null) {
         PlacePhotoScreen(
             boardPlace = place,
             photoState = photoUiState.photoState,
             onPhotoClick = {
-                val uri = createPhotoUri(context)
-                photoViewModel.savePendingUri(uri)
-                takePicture.launch(uri)
+                locationPermission.launch(
+                    arrayOf(
+                        Manifest.permission.ACCESS_FINE_LOCATION,
+                        Manifest.permission.ACCESS_COARSE_LOCATION
+                    )
+                )
             },
-            onNavigateBack = { navController.popBackStack() }
+            onNavigateBack = { navController.popBackStack() },
+            locationErrorMessage = photoUiState.errorMessage,
+            onErrorDismiss = { photoViewModel.clearError() },
+            onOpenSettings = {
+                photoViewModel.clearError()
+                openAppSettings(context)
+            }
         )
 
     } else if (uiState.isInitialized) {
@@ -48,4 +78,12 @@ fun PlacePhotoDestination(
             navController.popBackStack(BoardRoute, inclusive = false)
         }
     }
+}
+
+private fun openAppSettings(context: Context) {
+    val intent = Intent(
+        Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+        Uri.fromParts("package", context.packageName, null)
+    )
+    context.startActivity(intent)
 }

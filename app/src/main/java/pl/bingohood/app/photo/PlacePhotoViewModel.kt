@@ -27,4 +27,16 @@ class PlacePhotoViewModel : ViewModel() {
             }
         }
     }
+
+    fun showLocationDeniedError() {
+        _uiState.update {
+            it.copy(
+                errorMessage = "Aplikacja potrzebuje uprawnień do sprawdzenia lokalizacji"
+            )
+        }
+    }
+
+    fun clearError() {
+        _uiState.update { it.copy(errorMessage = null) }
+    }
 }

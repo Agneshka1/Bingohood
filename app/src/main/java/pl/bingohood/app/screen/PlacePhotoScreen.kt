@@ -17,6 +17,7 @@ import pl.bingohood.app.photo.PhotoState
 import pl.bingohood.app.ui.components.BingohoodHeader
 import pl.bingohood.app.photo.PhotoFrame
 import pl.bingohood.app.photo.toFrameContent
+import pl.bingohood.app.ui.components.ErrorDialog
 
 @Composable
 fun PlacePhotoScreen(
@@ -24,8 +25,21 @@ fun PlacePhotoScreen(
     photoState: PhotoState,
     modifier: Modifier = Modifier,
     onPhotoClick: () -> Unit = {},
-    onNavigateBack: () -> Unit = {}
+    onNavigateBack: () -> Unit = {},
+    locationErrorMessage: String? = null,
+    onErrorDismiss: () -> Unit = {},
+    onOpenSettings: () -> Unit = {}
 ) {
+    if (locationErrorMessage != null) {
+        ErrorDialog(
+            message = locationErrorMessage,
+            confirmText = "Otwórz ustawienia",
+            onConfirm = onOpenSettings,
+            dismissText = "Zamknij",
+            onDismiss = onErrorDismiss
+        )
+    }
+
     Surface(
         modifier = modifier.fillMaxSize(),
         color = MaterialTheme.colorScheme.background
