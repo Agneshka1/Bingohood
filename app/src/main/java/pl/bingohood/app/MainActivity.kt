@@ -15,6 +15,7 @@ import pl.bingohood.app.navigation.NavigationHandler
 import pl.bingohood.app.ui.theme.BingohoodTheme
 
 class MainActivity : ComponentActivity() {
+
     override fun onCreate(savedInstanceState: Bundle?) {
         val splashScreen = installSplashScreen()
         super.onCreate(savedInstanceState)
