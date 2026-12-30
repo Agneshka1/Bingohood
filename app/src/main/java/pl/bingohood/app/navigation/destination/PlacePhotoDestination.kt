@@ -15,8 +15,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import pl.bingohood.app.board.BoardUiState
+import pl.bingohood.app.gameplay.location.LocationProviderImpl
 import pl.bingohood.app.navigation.BoardRoute
 import pl.bingohood.app.gameplay.photo.PlacePhotoViewModel
+import pl.bingohood.app.gameplay.photo.PlacePhotoViewModelFactory
 import pl.bingohood.app.gameplay.photo.createPhotoUri
 import pl.bingohood.app.screen.PlacePhotoScreen
 
@@ -26,11 +28,16 @@ fun PlacePhotoDestination(
     uiState: BoardUiState,
     placeId: String
 ) {
-    val place = uiState.places.find { place -> place.id == placeId }
-    val photoViewModel: PlacePhotoViewModel = viewModel()
-    val photoUiState by photoViewModel.uiState.collectAsStateWithLifecycle()
-
     val context = LocalContext.current
+    val locationProvider = LocationProviderImpl(context.applicationContext)
+
+    val photoViewModel: PlacePhotoViewModel = viewModel(
+        factory = PlacePhotoViewModelFactory(locationProvider)
+    )
+
+    val photoUiState by photoViewModel.uiState.collectAsStateWithLifecycle()
+    val place = uiState.places.find { place -> place.id == placeId }
+
     val takePicture = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.TakePicture(),
         onResult = { isPhotoTaken -> photoViewModel.onCameraResult(isPhotoTaken) }

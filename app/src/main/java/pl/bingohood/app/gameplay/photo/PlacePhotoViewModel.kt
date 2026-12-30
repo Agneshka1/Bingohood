@@ -6,8 +6,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import pl.bingohood.app.gameplay.location.LocationProviderContract
 
-class PlacePhotoViewModel : ViewModel() {
+class PlacePhotoViewModel(private val locationProvider: LocationProviderContract) : ViewModel() {
 
     private val _uiState = MutableStateFlow(PlacePhotoUiState())
     val uiState: StateFlow<PlacePhotoUiState> = _uiState.asStateFlow()
