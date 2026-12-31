@@ -128,7 +128,7 @@ fun BoardScreen(
                 verticalArrangement = Arrangement.SpaceBetween,
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                BingohoodHeader(subtitle = "Zdobądź bingo!")
+                BingohoodHeader(subtitle = "Zwiedzaj i wygrywaj")
 
                 Spacer(modifier = Modifier.height(24.dp))
 
@@ -288,30 +288,29 @@ fun BingoProgressTracker(maxInLine: Int) {
             color = MaterialTheme.colorScheme.secondaryContainer,
             border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.secondary)
         ) {
-            Row(
+            Box(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp, vertical = 12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
+                contentAlignment = Alignment.Center
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        painter = painterResource(R.drawable.achievements),
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.secondary,
-                        modifier = Modifier.size(30.dp)
-                    )
-                    Spacer(modifier = Modifier.width(12.dp))
-                    Text(
-                        text = "Masz BINGO!",
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.primary
-                    )
-                }
+                Icon(
+                    painter = painterResource(R.drawable.achievements),
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.secondary,
+                    modifier = Modifier
+                        .align(Alignment.CenterStart)
+                        .size(30.dp)
+                )
+                Text(
+                    text = "Zdobyto BINGO!",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.primary
+                )
             }
         }
+
     } else {
         val text = when (maxInLine) {
             1 -> "Jeszcze 2 miejsca do BINGO"
