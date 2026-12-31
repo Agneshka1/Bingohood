@@ -6,13 +6,18 @@ import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import pl.bingohood.app.gameplay.location.LocationProviderContract
 import pl.bingohood.app.gameplay.location.isAtCorrectLocation
 import pl.bingohood.app.model.BoardPlace
+import pl.bingohood.app.repository.BoardRepositoryContract
 
-class PlacePhotoViewModel(private val locationProvider: LocationProviderContract) : ViewModel() {
+class PlacePhotoViewModel(
+    private val locationProvider: LocationProviderContract,
+    private val boardRepository: BoardRepositoryContract
+) : ViewModel() {
 
     private val _uiState = MutableStateFlow(PlacePhotoUiState())
     val uiState: StateFlow<PlacePhotoUiState> = _uiState.asStateFlow()
@@ -73,6 +78,9 @@ class PlacePhotoViewModel(private val locationProvider: LocationProviderContract
                 }
 
             } else {
+                boardRepository.getLatestBoard().first()?.let {
+                    boardRepository.markPlaceAsVisited(it.date, boardPlace.id)
+                }
                 _uiState.update {
                     it.copy(photoState = PhotoState.ACCEPTED, photoUri = pendingPhotoUri)
                 }

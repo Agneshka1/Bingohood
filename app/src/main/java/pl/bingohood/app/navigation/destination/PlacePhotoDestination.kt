@@ -14,6 +14,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
+import pl.bingohood.app.BingohoodApplication
 import pl.bingohood.app.board.BoardUiState
 import pl.bingohood.app.gameplay.location.LocationProviderImpl
 import pl.bingohood.app.navigation.BoardRoute
@@ -30,9 +31,10 @@ fun PlacePhotoDestination(
 ) {
     val context = LocalContext.current
     val locationProvider = LocationProviderImpl(context.applicationContext)
+    val boardRepository = (context.applicationContext as BingohoodApplication).boardRepository
 
     val photoViewModel: PlacePhotoViewModel = viewModel(
-        factory = PlacePhotoViewModelFactory(locationProvider)
+        factory = PlacePhotoViewModelFactory(locationProvider, boardRepository)
     )
 
     val photoUiState by photoViewModel.uiState.collectAsStateWithLifecycle()
