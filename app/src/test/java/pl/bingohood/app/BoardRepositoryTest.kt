@@ -119,7 +119,7 @@ class BoardRepositoryTest {
     fun onlineWithTheSameBoardKeepsVisitedPlacesAndBingo() = runTest {
         storeBoard(date = TODAY)
         dao.markPlaceAsVisited(TODAY, "place-3")
-        dao.markBingo(TODAY)
+        dao.markBingo(TODAY, 0)
         network.expiration = expirationDto(date = TODAY, secondsLeft = 100)
 
         repository.syncGameplayState()
@@ -372,7 +372,7 @@ class BoardRepositoryTest {
     fun markingBingoSetsTheFlagOnTheBoard() = runTest {
         storeBoard()
 
-        repository.markBingo(TODAY)
+        repository.markBingo(TODAY, 0)
 
         assertTrue(repository.getLatestBoard().first()!!.hasBingo)
     }

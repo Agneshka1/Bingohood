@@ -94,7 +94,7 @@ class BoardDaoTest {
     fun markingBingoSetsTheFlagOnTheBoard() = runTest {
         saveBoard(DATE)
 
-        dao.markBingo(DATE)
+        dao.markBingo(DATE, 0)
 
         assertTrue(dao.getLatestBoardWithPlaces().first()!!.board.hasBingo)
     }

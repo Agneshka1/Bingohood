@@ -2,11 +2,11 @@
   "formatVersion": 1,
   "database": {
     "version": 1,
-    "identityHash": "6b0edde6b8020c45f5e66c3936fbe0ea",
+    "identityHash": "b525f2d6bc7eb2b17cd7b2737b28a448",
     "entities": [
       {
         "tableName": "board",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`board_date` TEXT NOT NULL, `deadline` INTEGER NOT NULL, `boot_count` INTEGER NOT NULL, `has_bingo` INTEGER NOT NULL, `discovered` INTEGER NOT NULL, PRIMARY KEY(`board_date`))",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`board_date` TEXT NOT NULL, `deadline` INTEGER NOT NULL, `boot_count` INTEGER NOT NULL, `has_bingo` INTEGER NOT NULL, `discovered` INTEGER NOT NULL, `bingo_line` INTEGER, PRIMARY KEY(`board_date`))",
         "fields": [
           {
             "fieldPath": "boardDate",
@@ -37,6 +37,11 @@
             "columnName": "discovered",
             "affinity": "INTEGER",
             "notNull": true
+          },
+          {
+            "fieldPath": "bingoLine",
+            "columnName": "bingo_line",
+            "affinity": "INTEGER"
           }
         ],
         "primaryKey": {
@@ -150,7 +155,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '6b0edde6b8020c45f5e66c3936fbe0ea')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'b525f2d6bc7eb2b17cd7b2737b28a448')"
     ]
   }
 }

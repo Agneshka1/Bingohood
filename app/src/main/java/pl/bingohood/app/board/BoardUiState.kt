@@ -10,7 +10,8 @@ data class BoardUiState(
     val isDownloading: Boolean = false,
     val isInitialized: Boolean = false,
     val errorMessage: String? = null,
-    val isInternetRequired: Boolean = false
+    val isInternetRequired: Boolean = false,
+    val bingoLine: Int? = null
 ) {
     val visitedIndices: Set<Int> = places
         .filter { it.visited }
@@ -20,11 +21,17 @@ data class BoardUiState(
     val maxInLine: Int
         get() = LINES.maxOf { line -> line.count { it in visitedIndices } }
 
+    val completedLine: Int?
+        get() {
+            val index = LINES.indexOfFirst { line -> line.all { it in visitedIndices } }
+            return index.takeIf { it >= 0 }
+        }
+
     val bingoLineIndices: Set<Int>
-        get() = LINES
-            .filter { line -> line.count { it in visitedIndices } == 3 }
-            .flatten()
-            .toSet()
+        get() {
+            val index = bingoLine ?: return emptySet()
+            return LINES[index].toSet()
+        }
 
     private companion object {
         val LINES = listOf(

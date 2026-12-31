@@ -11,6 +11,6 @@ interface BoardRepositoryContract {
     suspend fun getSecondsLeft() : Int
     fun secondsLeftCountdown() : Flow<Int>
     suspend fun markPlaceAsVisited(boardDate: String, placeId: String)
-    suspend fun markBingo(boardDate: String)
+    suspend fun markBingo(boardDate: String, bingoLine: Int)
     suspend fun markDiscovered(boardDate: String)
 }

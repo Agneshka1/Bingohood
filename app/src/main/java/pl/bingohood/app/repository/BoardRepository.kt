@@ -110,8 +110,8 @@ class BoardRepository(
         boardDao.markPlaceAsVisited(boardDate, placeId)
     }
 
-    override suspend fun markBingo(boardDate: String) {
-        boardDao.markBingo(boardDate)
+    override suspend fun markBingo(boardDate: String, bingoLine: Int) {
+        boardDao.markBingo(boardDate, bingoLine)
     }
 
     override suspend fun markDiscovered(boardDate: String) {

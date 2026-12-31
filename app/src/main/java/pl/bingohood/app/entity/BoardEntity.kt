@@ -10,5 +10,6 @@ data class BoardEntity(
     val deadline: Long,
     @ColumnInfo(name = "boot_count") val bootCount: Int,
     @ColumnInfo(name = "has_bingo") val hasBingo: Boolean=false,
-    val discovered: Boolean=false
+    val discovered: Boolean=false,
+    @ColumnInfo(name = "bingo_line") val bingoLine: Int? = null
 )

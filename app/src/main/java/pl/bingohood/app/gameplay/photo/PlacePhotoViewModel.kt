@@ -74,8 +74,8 @@ class PlacePhotoViewModel(
 
             } else if (!isAtCorrectLocation(boardPlace, userLocation)) {
                 _uiState.update {
-                    it.copy(photoState = PhotoState.REJECTED)
-                }
+                   it.copy(photoState = PhotoState.REJECTED)
+               }
 
             } else {
                 boardRepository.getLatestBoard().first()?.let {

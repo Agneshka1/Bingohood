@@ -111,8 +111,8 @@ class FakeBoardDao : BoardDao {
         updatePlaces { if (it.boardDate == boardDate && it.placeId == placeId) it.copy(visited = true) else it }
     }
 
-    override suspend fun markBingo(boardDate: String) {
-        boards[boardDate]?.let { boards[boardDate] = it.copy(hasBingo = true) }
+    override suspend fun markBingo(boardDate: String, bingoLine: Int) {
+        boards[boardDate]?.let { boards[boardDate] = it.copy(hasBingo = true, bingoLine = bingoLine) }
         refresh()
     }
 

@@ -57,8 +57,8 @@ class BoardViewModel(private val repository: BoardRepositoryContract) : ViewMode
         viewModelScope.launch {
             repository.getLatestBoard().collect { board ->
                 showBoard(board)
-                if (board != null && !board.hasBingo && uiState.value.bingoLineIndices.isNotEmpty()) {
-                    repository.markBingo(board.date)
+                if (board != null && !board.hasBingo) {
+                    uiState.value.completedLine?.let { repository.markBingo(board.date, it) }
                 }
             }
         }
@@ -73,6 +73,7 @@ class BoardViewModel(private val repository: BoardRepositoryContract) : ViewMode
                 isInitialized = true,
                 boardPhase = if (discovered) BoardPhase.DISCOVERED else BoardPhase.UNDISCOVERED,
                 places = if (discovered) board.places else emptyList(),
+                bingoLine = if (discovered) board.bingoLine else null,
                 timeLeftInSeconds = secondsLeft
             )
         }
