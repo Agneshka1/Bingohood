@@ -21,6 +21,7 @@ import pl.bingohood.app.navigation.BoardRoute
 import pl.bingohood.app.gameplay.photo.PlacePhotoViewModel
 import pl.bingohood.app.gameplay.photo.PlacePhotoViewModelFactory
 import pl.bingohood.app.gameplay.photo.createPhotoUri
+import pl.bingohood.app.gameplay.photo.savePhotoToGallery
 import pl.bingohood.app.screen.PlacePhotoScreen
 
 @Composable
@@ -44,6 +45,13 @@ fun PlacePhotoDestination(
         contract = ActivityResultContracts.TakePicture(),
         onResult = { isPhotoTaken -> place?.let { photoViewModel.onCameraResult(isPhotoTaken, it) } }
     )
+
+    val photoUri = photoUiState.photoUri
+    LaunchedEffect(photoUri) {
+        if (photoUri != null) {
+            savePhotoToGallery(context, photoUri)
+        }
+    }
 
     val locationPermission = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestMultiplePermissions(),
