@@ -55,7 +55,12 @@ class BoardViewModel(private val repository: BoardRepositoryContract) : ViewMode
 
     private fun collectBoard() {
         viewModelScope.launch {
-            repository.getLatestBoard().collect { showBoard(it) }
+            repository.getLatestBoard().collect { board ->
+                showBoard(board)
+                if (board != null && !board.hasBingo && uiState.value.bingoLineIndices.isNotEmpty()) {
+                    repository.markBingo(board.date)
+                }
+            }
         }
     }
 
