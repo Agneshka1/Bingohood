@@ -32,7 +32,10 @@ fun BoardDestination(
             viewModel.discoverBoard()
         },
         onTileClick = {
-            navController.navigate(PlacePhotoRoute(it))
+            val boardPlace = uiState.places.find { place -> place.id == it }
+            if (boardPlace?.visited == false) {
+                navController.navigate(PlacePhotoRoute(it))
+            }
         },
         errorMessage = uiState.errorMessage,
         onErrorDismiss = viewModel::clearError,
