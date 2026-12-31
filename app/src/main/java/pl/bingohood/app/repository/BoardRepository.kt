@@ -26,7 +26,7 @@ class BoardRepository(
         return boardDao.getLatestBoardWithPlaces().map { it?.toModel() }
     }
 
-    override suspend fun syncGameplayState(onBoardDownload: () -> Unit): GameplayState {
+    override suspend fun syncGameplayState(): GameplayState {
         val bootCount = deviceClock.bootCount()
         val elapsed = deviceClock.elapsedRealtime()
         val savedBoard = boardDao.getLatestBoardWithPlaces().first()
@@ -35,7 +35,6 @@ class BoardRepository(
             val expiration = boardNetworkDataSource.getBingoExpiration()
 
             if (expiration.date != savedBoard?.board?.boardDate) {
-                onBoardDownload()
                 val newBoard = expiration.toBoardEntity(elapsed, bootCount)
                 val downloadedBoard = boardNetworkDataSource.getTodayBoard()
 

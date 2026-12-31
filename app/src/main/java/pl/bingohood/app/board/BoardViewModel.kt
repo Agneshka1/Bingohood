@@ -24,6 +24,7 @@ class BoardViewModel(private val repository: BoardRepositoryContract) : ViewMode
     val uiState: StateFlow<BoardUiState> = _uiState.asStateFlow()
 
     private var timerJob: Job? = null
+    private var discoverRequested = false
 
     init {
         viewModelScope.launch {
@@ -47,8 +48,10 @@ class BoardViewModel(private val repository: BoardRepositoryContract) : ViewMode
             val board = repository.getLatestBoard().first()
             if (board != null && repository.getSecondsLeft() > 0) {
                 repository.markDiscovered(board.date)
-            } else if (!uiState.value.isLoading) {
-                syncBoard(discoverWhenReady = true)
+            } else {
+                discoverRequested = true
+                _uiState.update { it.copy(isDownloading = true) }
+                if (!uiState.value.isLoading) syncBoard()
             }
         }
     }
@@ -79,21 +82,17 @@ class BoardViewModel(private val repository: BoardRepositoryContract) : ViewMode
         }
     }
 
-    private fun syncBoard(discoverWhenReady: Boolean = false) {
-        viewModelScope.launch { sync(discoverWhenReady) }
+    private fun syncBoard() {
+        viewModelScope.launch { sync() }
     }
 
-    private suspend fun sync(discoverWhenReady: Boolean = false) {
+    private suspend fun sync() {
         _uiState.update { it.copy(isLoading = true, errorMessage = null, isInternetRequired = false) }
 
         try {
-            val gameplayState = repository.syncGameplayState(
-                onBoardDownload = { _uiState.update { it.copy(isDownloading = true) } }
-            )
-
-            when (gameplayState) {
+            when (repository.syncGameplayState()) {
                 GameplayState.PLAYABLE -> {
-                    if (discoverWhenReady) {
+                    if (discoverRequested) {
                         repository.getLatestBoard().first()?.let { repository.markDiscovered(it.date) }
                     }
                     startTimer()
@@ -101,7 +100,7 @@ class BoardViewModel(private val repository: BoardRepositoryContract) : ViewMode
 
                 GameplayState.EXPIRED -> {
                     timerJob?.cancel()
-                    if (discoverWhenReady) {
+                    if (discoverRequested) {
                         showError("Nie udało się pobrać nowej planszy. Sprawdź połączenie z internetem i spróbuj ponownie")
                     }
                 }
@@ -121,6 +120,7 @@ class BoardViewModel(private val repository: BoardRepositoryContract) : ViewMode
             showError(null)
 
         } finally {
+            discoverRequested = false
             _uiState.update { it.copy(isLoading = false, isDownloading = false) }
         }
     }
