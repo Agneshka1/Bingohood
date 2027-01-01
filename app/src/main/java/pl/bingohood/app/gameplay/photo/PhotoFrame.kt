@@ -57,8 +57,8 @@ fun PhotoState.toFrameContent(): PhotoFrameContent {
         )
 
         PhotoState.PROCESSING -> PhotoFrameContent(
-            title = "Sprawdzanie lokalizacji",
-            subtitle = "To potrwa chwilę",
+            title = "Sprawdzanie lokalizacji...",
+            subtitle = "Nie wychodź z tego ekranu",
             icon = null,
             iconColor = colors.primary,
             iconBackground = colors.surfaceVariant,
@@ -68,8 +68,8 @@ fun PhotoState.toFrameContent(): PhotoFrameContent {
         )
 
         PhotoState.ACCEPTED -> PhotoFrameContent(
-            title = "Pole zaliczone",
-            subtitle = "Plansza została zaaktualizowana",
+            title = "Miejsce zaliczone",
+            subtitle = "Plansza została zaktualizowana",
             icon = R.drawable.check,
             iconColor = colors.onTertiaryContainer,
             iconBackground = colors.tertiaryContainer,
