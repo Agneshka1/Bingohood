@@ -33,10 +33,10 @@ import pl.bingohood.app.R
 import pl.bingohood.app.ui.components.BingohoodButton
 import pl.bingohood.app.ui.components.BingohoodHeader
 
-private val InstructionSteps = listOf(
+private val INSTRUCTION_STEPS = listOf(
+    "Odkryj dzisiejszą planszę.",
     "Wybierz pole na planszy i udaj się do wskazanego miejsca.",
-    "Dotrzyj do wyznaczonej lokalizacji w Gdańsku.",
-    "Oznacz miejsce jako zaliczone",
+    "Wykonaj zdjęcie miejsca i zaczekaj na zatwierdzenie.",
     "Zaliczenie trzech pól w jednej linii daje bingo.",
 )
 
@@ -206,9 +206,9 @@ private fun InstructionsCard(modifier: Modifier = Modifier) {
                 .fillMaxWidth()
                 .padding(16.dp)
         ) {
-            InstructionSteps.forEachIndexed { index, text ->
+            INSTRUCTION_STEPS.forEachIndexed { index, text ->
                 val stepNumber = index + 1
-                val isLastStep = stepNumber == InstructionSteps.size
+                val isLastStep = stepNumber == INSTRUCTION_STEPS.size
 
                 InstructionStepRow(
                     stepNumber = stepNumber,
