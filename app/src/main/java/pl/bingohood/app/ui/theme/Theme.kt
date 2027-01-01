@@ -33,6 +33,7 @@ private val DarkColorScheme = darkColorScheme(
 )
 
 private val LightColorScheme = lightColorScheme(
+    surfaceContainer = Color(0xFFF5F7FA),
     primary = NavyBlue,
     onPrimary = Color.White,
     secondary = BingoTileBorder,

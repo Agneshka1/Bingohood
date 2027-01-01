@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
@@ -30,23 +31,27 @@ fun BingohoodBottomBar(
     onNavigate: (Route) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    NavigationBar(
+    Column(
         modifier = modifier
     ) {
-        NavigationElement.entries.forEach { item ->
-            Box(
-                modifier = Modifier.weight(1f),
-                contentAlignment = Alignment.Center
-            ) {
-                BottomBarItem(
-                    item = item,
-                    selected = isCurrentRoute(currentDestination, item.route),
-                    onClick = {
-                        if (canSwitchScreen(currentDestination, item.route)) {
-                            onNavigate(item.route)
+        HorizontalDivider(color = MaterialTheme.colorScheme.outline)
+
+        NavigationBar {
+            NavigationElement.entries.forEach { item ->
+                Box(
+                    modifier = Modifier.weight(1f),
+                    contentAlignment = Alignment.Center
+                ) {
+                    BottomBarItem(
+                        item = item,
+                        selected = isCurrentRoute(currentDestination, item.route),
+                        onClick = {
+                            if (canSwitchScreen(currentDestination, item.route)) {
+                                onNavigate(item.route)
+                            }
                         }
-                    }
-                )
+                    )
+                }
             }
         }
     }
