@@ -56,7 +56,7 @@ fun AchievementsScreen(
             verticalArrangement = Arrangement.spacedBy(30.dp),
             horizontalAlignment = Alignment.Start,
         ) {
-            BingohoodHeader(subtitle = "Twoje osiągnięcia")
+            BingohoodHeader(subtitle = "Twoje Osiągnięcia")
 
             LazyVerticalGrid(
                 columns = GridCells.Fixed(2),
