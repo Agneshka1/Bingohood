@@ -11,15 +11,18 @@ class FakeStatsDao(
     visitedPlaces: Int = 0,
     bingoWins: Int = 0,
     visitedDates: List<String> = emptyList(),
+    maxPlacesInOneDay: Int = 0,
 ) : StatsDao {
 
     val visitedPlacesFlow = MutableStateFlow(visitedPlaces)
     val bingoWinsFlow = MutableStateFlow(bingoWins)
     val visitedDatesFlow = MutableStateFlow(visitedDates)
+    val maxPlacesInOneDayFlow = MutableStateFlow(maxPlacesInOneDay)
 
     override fun observeVisitedPlacesCount(): Flow<Int> = visitedPlacesFlow
     override fun observeBingoWinsCount(): Flow<Int> = bingoWinsFlow
     override fun observeVisitedDates(): Flow<List<String>> = visitedDatesFlow
+    override fun observeMaxPlacesInOneDay(): Flow<Int> = maxPlacesInOneDayFlow
 }
 
 fun fixedClockAt(isoDate: String, zoneOffset: ZoneOffset = ZoneOffset.UTC): Clock {
