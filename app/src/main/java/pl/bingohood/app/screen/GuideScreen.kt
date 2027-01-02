@@ -35,7 +35,7 @@ import pl.bingohood.app.ui.components.BingohoodHeader
 
 private val INSTRUCTION_STEPS = listOf(
     "Odkryj dzisiejszą planszę.",
-    "Wybierz pole na planszy i udaj się do wskazanego miejsca.",
+    "Wybierz pole na planszy i udaj się do wskazanego miejsca w Gdańsku.",
     "Wykonaj zdjęcie miejsca i zaczekaj na zatwierdzenie.",
     "Zaliczenie trzech pól w jednej linii daje bingo.",
 )
