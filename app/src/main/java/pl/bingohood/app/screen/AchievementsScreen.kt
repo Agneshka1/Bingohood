@@ -53,27 +53,10 @@ fun AchievementsScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+            verticalArrangement = Arrangement.spacedBy(30.dp),
             horizontalAlignment = Alignment.Start,
         ) {
-            BingohoodHeader(subtitle = "Twoje odznaki")
-
-            Column(
-                verticalArrangement = Arrangement.spacedBy(4.dp),
-                horizontalAlignment = Alignment.Start,
-            ) {
-                Text(
-                    text = "Osiągnięcia",
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary,
-                )
-                Text(
-                    text = "Zdobywaj odznaki za odkrywanie miasta!",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
+            BingohoodHeader(subtitle = "Twoje osiągnięcia")
 
             LazyVerticalGrid(
                 columns = GridCells.Fixed(2),
