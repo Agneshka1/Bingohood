@@ -26,22 +26,32 @@ class BoardRepository(
         return boardDao.getLatestBoardWithPlaces().map { it?.toModel() }
     }
 
-    override suspend fun syncGameplayState(onBoardDownload: () -> Unit): GameplayState {
+    override suspend fun syncGameplayState(): GameplayState {
         val bootCount = deviceClock.bootCount()
         val elapsed = deviceClock.elapsedRealtime()
-        val latestBoard = boardDao.getLatestBoardWithPlaces().first()
+        val savedBoard = boardDao.getLatestBoardWithPlaces().first()
 
         try {
             val expiration = boardNetworkDataSource.getBingoExpiration()
-            if (expiration.date != latestBoard?.board?.boardDate) {
-                onBoardDownload()
-                val todayBoard = expiration.toBoardEntity(elapsed, bootCount)
-                val places = boardNetworkDataSource.getTodayBoard().places
+
+            if (expiration.date != savedBoard?.board?.boardDate) {
+                val newBoard = expiration.toBoardEntity(elapsed, bootCount)
+                val downloadedBoard = boardNetworkDataSource.getTodayBoard()
+
+                if (downloadedBoard.date != expiration.date) {
+                    throw BoardNetworkException.InvalidData(RuntimeException("Date conflict has occurred"))
+                }
+
+                val newPlaces = downloadedBoard.places
                     .mapIndexed { index, place -> place.toEntity(expiration.date, index) }
 
+                if (newPlaces.distinctBy { it.placeId }.size != 9) {
+                    throw BoardNetworkException.InvalidData(RuntimeException("Board could not be prepared correctly"))
+                }
+
                 transactionRunner.runInTransaction {
-                    boardDao.insertBoard(todayBoard)
-                    boardDao.insertBoardPlaces(places)
+                    boardDao.insertBoard(newBoard)
+                    boardDao.insertBoardPlaces(newPlaces)
                 }
 
                 return GameplayState.PLAYABLE
@@ -53,12 +63,12 @@ class BoardRepository(
             }
 
         } catch (e: BoardNetworkException.Network) { // offline mode
-            val previousBootCount = latestBoard?.board?.bootCount ?: return GameplayState.INTERNET_REQUIRED
+            val previousBootCount = savedBoard?.board?.bootCount ?: return GameplayState.INTERNET_REQUIRED
             if (previousBootCount != bootCount || bootCount == -1) {
                 return GameplayState.INTERNET_REQUIRED
             }
 
-            val deadline = latestBoard.board.deadline
+            val deadline = savedBoard.board.deadline
             if (deadline <= elapsed) {
                 return GameplayState.EXPIRED
             }
@@ -71,15 +81,17 @@ class BoardRepository(
         return secondsUntil(validDeadline() ?: return 0)
     }
 
-    override fun secondsLeftCountdown(): Flow<Int> = flow {
-        val deadline = validDeadline()
-        var secondsLeft = deadline?.let(::secondsUntil) ?: 0
-        emit(secondsLeft)
-
-        while (deadline != null && secondsLeft > 0) {
-            delay(1.seconds)
-            secondsLeft = secondsUntil(deadline)
+    override fun secondsLeftCountdown(): Flow<Int> {
+        return flow {
+            val deadline = validDeadline()
+            var secondsLeft = deadline?.let(::secondsUntil) ?: 0
             emit(secondsLeft)
+
+            while (deadline != null && secondsLeft > 0) {
+                delay(1.seconds)
+                secondsLeft = secondsUntil(deadline)
+                emit(secondsLeft)
+            }
         }
     }
 
@@ -93,17 +105,12 @@ class BoardRepository(
         return secondsLeft.coerceAtLeast(0).toInt()
     }
 
-    override suspend fun isRebootedSinceLastSync(): Boolean {
-        val latestBoard = boardDao.getLatestBoardWithPlaces().first() ?: return false
-        return latestBoard.board.bootCount != deviceClock.bootCount()
-    }
-
     override suspend fun markPlaceAsVisited(boardDate: String, placeId: String) {
         boardDao.markPlaceAsVisited(boardDate, placeId)
     }
 
-    override suspend fun markBingo(boardDate: String) {
-        boardDao.markBingo(boardDate)
+    override suspend fun markBingo(boardDate: String, bingoLine: Int) {
+        boardDao.markBingo(boardDate, bingoLine)
     }
 
     override suspend fun markDiscovered(boardDate: String) {

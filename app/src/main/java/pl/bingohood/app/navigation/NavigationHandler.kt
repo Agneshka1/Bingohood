@@ -16,14 +16,13 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import pl.bingohood.app.BingohoodApplication
-import pl.bingohood.app.stats.StatsViewModel
-import pl.bingohood.app.stats.StatsViewModelFactory
+import androidx.navigation.toRoute
 import pl.bingohood.app.board.BoardViewModel
-import pl.bingohood.app.screen.AchievementsScreen
-import pl.bingohood.app.screen.BoardScreen
+import pl.bingohood.app.navigation.destination.AchievementsDestination
+import pl.bingohood.app.navigation.destination.BoardDestination
+import pl.bingohood.app.navigation.destination.PlacePhotoDestination
+import pl.bingohood.app.navigation.destination.StatsDestination
 import pl.bingohood.app.screen.GuideScreen
-import pl.bingohood.app.screen.StatsScreen
 import pl.bingohood.app.ui.components.BingohoodBottomBar
 
 @Composable
@@ -38,11 +37,8 @@ fun NavigationHandler() {
                 currentDestination = currentDestination,
                 onNavigate = { route ->
                     navController.navigate(route) {
-                        popUpTo(navController.graph.findStartDestination().id) {
-                            saveState = true
-                        }
+                        popUpTo(navController.graph.findStartDestination().id)
                         launchSingleTop = true
-                        restoreState = true
                     }
                 },
             )
@@ -56,78 +52,35 @@ fun NavigationHandler() {
 }
 
 @Composable
-private fun AppNavHost(
-    navController: NavHostController,
-    modifier: Modifier = Modifier,
-) {
+private fun AppNavHost(navController: NavHostController, modifier: Modifier = Modifier) {
+    val activity = LocalActivity.current as ComponentActivity
+    val viewModel: BoardViewModel = viewModel(viewModelStoreOwner = activity)
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+
     NavHost(
         navController = navController,
         startDestination = BoardRoute,
         modifier = modifier,
     ) {
         composable<BoardRoute> {
-            val activity = LocalActivity.current as ComponentActivity
-            val viewModel: BoardViewModel = viewModel(viewModelStoreOwner = activity)
-            val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-
-            BoardScreen(
-                boardPhase = uiState.boardPhase,
-                places = uiState.places,
-                timeLeftInSeconds = uiState.timeLeftInSeconds,
-                isDownloading = uiState.isDownloading,
-                isInitialized = uiState.isInitialized,
-                visitedIndices = uiState.visitedIndices,
-                maxInLine = uiState.maxInLine,
-                bingoLineIndices = uiState.bingoLineIndices,
-                onNavigateToGuide = {
-                    navController.navigate(GuideRoute)
-                },
-                onBoardDiscover = {
-                    viewModel.discoverBoard()
-                },
-                errorMessage = uiState.errorMessage,
-                onErrorDismiss = viewModel::clearError,
-                isInternetRequired = uiState.isInternetRequired,
-                onExitApp = activity::finish,
-            )
+            BoardDestination(navController, viewModel, uiState, activity)
         }
 
         composable<StatsRoute> {
-            val activity = LocalActivity.current as ComponentActivity
-            val application = activity.application as BingohoodApplication
-
-            val statsViewModel: StatsViewModel = viewModel(
-                viewModelStoreOwner = activity,
-                factory = StatsViewModelFactory(application.statsRepository)
-            )
-
-            val playerStats by statsViewModel.playerStats.collectAsStateWithLifecycle()
-
-            StatsScreen(
-                playerStats = playerStats,
-            )
+            StatsDestination(activity)
         }
 
         composable<AchievementsRoute> {
-            val activity = LocalActivity.current as ComponentActivity
-            val application = activity.application as BingohoodApplication
+            AchievementsDestination(activity)
+        }
 
-            val statsViewModel: StatsViewModel = viewModel(
-                viewModelStoreOwner = activity,
-                factory = StatsViewModelFactory(application.statsRepository),
-            )
-
-            val playerStats by statsViewModel.playerStats.collectAsStateWithLifecycle()
-
-            AchievementsScreen(
-                playerStats = playerStats,
-            )
+        composable<PlacePhotoRoute> {
+            val placeId = it.toRoute<PlacePhotoRoute>().id
+            PlacePhotoDestination(navController, uiState, placeId)
         }
 
         composable<GuideRoute> {
-            GuideScreen(
-                onNavigateBack = { navController.popBackStack() },
-            )
+            GuideScreen(onNavigateBack = { navController.popBackStack() })
         }
     }
 }

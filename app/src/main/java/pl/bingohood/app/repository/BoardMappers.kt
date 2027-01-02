@@ -49,6 +49,7 @@ fun BoardWithPlaces.toModel() : Board {
         date = board.boardDate,
         places = places.sortedBy { it.positionIndex }.map { it.toModel() },
         hasBingo = board.hasBingo,
-        discovered = board.discovered
+        discovered = board.discovered,
+        bingoLine = board.bingoLine
     )
 }

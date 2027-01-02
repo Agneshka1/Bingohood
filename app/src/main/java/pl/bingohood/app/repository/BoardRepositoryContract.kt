@@ -7,11 +7,10 @@ import pl.bingohood.app.model.Board
 interface BoardRepositoryContract {
 
     fun getLatestBoard() : Flow<Board?>
-    suspend fun syncGameplayState(onBoardDownload: () -> Unit = {}) : GameplayState
+    suspend fun syncGameplayState() : GameplayState
     suspend fun getSecondsLeft() : Int
     fun secondsLeftCountdown() : Flow<Int>
-    suspend fun isRebootedSinceLastSync() : Boolean
     suspend fun markPlaceAsVisited(boardDate: String, placeId: String)
-    suspend fun markBingo(boardDate: String)
+    suspend fun markBingo(boardDate: String, bingoLine: Int)
     suspend fun markDiscovered(boardDate: String)
 }
