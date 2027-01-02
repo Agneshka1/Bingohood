@@ -24,4 +24,19 @@ interface StatsDao {
         """
     )
     fun observeVisitedDates(): Flow<List<String>>
+
+    @Query(
+        """
+        SELECT COALESCE(MAX(visited_count), 0)
+        FROM (
+            SELECT COUNT(*) AS visited_count
+            FROM board_place
+            WHERE visited = 1
+              AND board_date IS NOT NULL
+              AND board_date != ''
+            GROUP BY board_date
+        )
+        """
+    )
+    fun observeMaxPlacesInOneDay(): Flow<Int>
 }

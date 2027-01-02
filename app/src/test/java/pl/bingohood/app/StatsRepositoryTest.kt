@@ -15,6 +15,7 @@ class StatsRepositoryTest {
             visitedPlaces = 3,
             bingoWins = 1,
             visitedDates = listOf("2026-12-27", "2026-12-26", "2026-12-24"),
+            maxPlacesInOneDay = 2,
         )
 
         val repository = StatsRepository(
@@ -27,6 +28,7 @@ class StatsRepositoryTest {
                 visitedPlacesCount = 3,
                 bingoWinsCount = 1,
                 activeDaysStreak = 2,
+                maxPlacesInOneDay = 2,
             ),
             repository.getPlayerStats().first(),
         )
@@ -38,12 +40,14 @@ class StatsRepositoryTest {
             "2026-12-26",
             "2026-12-25",
         )
+        dao.maxPlacesInOneDayFlow.value = 4
 
         assertEquals(
             PlayerStats(
                 visitedPlacesCount = 5,
                 bingoWinsCount = 2,
                 activeDaysStreak = 3,
+                maxPlacesInOneDay = 4,
             ),
             repository.getPlayerStats().first(),
         )
